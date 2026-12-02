@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { isNonce, signResult, type ApacResult } from "@/lib/apac";
+import { isNonce, publicOrigin, signResult, type ApacResult } from "@/lib/apac";
 
 // TEST ONLY: stands in for apacoaches.org/conference-verify/ so the whole
 // flow can be tried before APAC's page exists. Enabled only when
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   }
 
   const now = Math.floor(Date.now() / 1000);
-  const callback = new URL("/api/apac/callback", request.url);
+  const callback = new URL("/api/apac/callback", publicOrigin(request));
   const link = (r: ApacResult, opts: { tamper?: boolean } = {}) => {
     const sig = signResult(r);
     const url = new URL(callback);

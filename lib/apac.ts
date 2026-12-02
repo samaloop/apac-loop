@@ -26,6 +26,18 @@ export type ApacResult = {
   ts: string;
 };
 
+// The public origin for redirects. Behind DigitalOcean's proxy, request.url
+// is the internal address (http://localhost:8080), so never build browser
+// redirects from it: use NEXT_PUBLIC_SITE_URL, else the forwarded host.
+export function publicOrigin(request: Request): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) return configured.replace(/\/$/, "");
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const proto = request.headers.get("x-forwarded-proto") ?? "https";
+  if (host) return `${proto.split(",")[0].trim()}://${host.split(",")[0].trim()}`;
+  return new URL(request.url).origin;
+}
+
 export function getSharedSecret(): string {
   const secret = process.env.APAC_SHARED_SECRET;
   if (!secret) throw new Error("Missing APAC_SHARED_SECRET");

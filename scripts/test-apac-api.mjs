@@ -67,6 +67,9 @@ async function callback(url, cookieHeader) {
 }
 
 const now = () => String(Math.floor(Date.now() / 1000));
+// A fresh member ID per run: a member ID already used on a paid ticket is
+// (correctly) refused as "used", which would fail the happy-path steps.
+const MEMBER = `T${Date.now()}`;
 const nextYear = `${new Date().getFullYear() + 1}-12-31`;
 
 // ---------------------------------------------------------------------------
@@ -85,7 +88,7 @@ step(
   "2. APAC signs the result (simulated)",
   "The member logs in on apacoaches.org; their page checks the membership and signs\nthe result with the shared secret. The secret never travels, only the signature."
 );
-const good = { status: "active", memberId: "4821", expires: nextYear, nonce: s1.nonce, ts: now() };
+const good = { status: "active", memberId: MEMBER, expires: nextYear, nonce: s1.nonce, ts: now() };
 const g = apacSign(good);
 console.log(`  string to sign: ${g.stringToSign}`);
 console.log(`  sig:            ${g.sig}`);
@@ -111,7 +114,7 @@ check("replay rejected", c2.result === "expired");
 // ---------------------------------------------------------------------------
 step("5. Tampered link", "Change member_id after signing. The signature no longer matches.");
 const s5 = await start();
-const t = { status: "active", memberId: "4821", expires: nextYear, nonce: s5.nonce, ts: now() };
+const t = { status: "active", memberId: MEMBER, expires: nextYear, nonce: s5.nonce, ts: now() };
 const tSig = apacSign(t).sig;
 const c5 = await callback(callbackUrl({ ...t, memberId: "9999" }, tSig), `apac_nonce=${s5.cookie}`);
 console.log(`  -> ${c5.location}`);
@@ -120,7 +123,7 @@ check("tampered link rejected", c5.result === "invalid");
 // ---------------------------------------------------------------------------
 step("6. Old link", "A correctly signed result from 6 minutes ago is past the 5-minute limit.");
 const s6 = await start();
-const o = { status: "active", memberId: "4821", expires: nextYear, nonce: s6.nonce, ts: String(Number(now()) - 360) };
+const o = { status: "active", memberId: MEMBER, expires: nextYear, nonce: s6.nonce, ts: String(Number(now()) - 360) };
 const c6 = await callback(callbackUrl(o, apacSign(o).sig), `apac_nonce=${s6.cookie}`);
 console.log(`  -> ${c6.location}`);
 check("old link rejected", c6.result === "expired");
@@ -131,7 +134,7 @@ step(
   "A valid, fresh, signed link opened without the apac_nonce cookie (someone the\nmember forwarded it to) must fail."
 );
 const s7 = await start();
-const w = { status: "active", memberId: "4821", expires: nextYear, nonce: s7.nonce, ts: now() };
+const w = { status: "active", memberId: MEMBER, expires: nextYear, nonce: s7.nonce, ts: now() };
 const c7 = await callback(callbackUrl(w, apacSign(w).sig), null);
 console.log(`  -> ${c7.location}`);
 check("other browser rejected", c7.result === "invalid");
@@ -157,7 +160,7 @@ const ticket = {
   company: "Test Co",
   ticketType: "early-bird",
   isMember: true,
-  memberId: "4821",
+  memberId: MEMBER,
 };
 const order = (cookie) =>
   fetch(new URL("/api/paypal/create-order", BASE), {

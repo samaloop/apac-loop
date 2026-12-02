@@ -10,6 +10,7 @@ import {
   isMemberIdUsed,
   isNonce,
   isValidSignature,
+  publicOrigin,
   type ApacResult,
 } from "@/lib/apac";
 
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
   const sig = p.get("sig") ?? "";
 
   const finish = (reason: string, tier?: string | null, verificationId?: string) => {
-    const url = new URL("/register", request.url);
+    const url = new URL("/register", publicOrigin(request));
     if (tier) url.searchParams.set("tier", tier);
     url.searchParams.set("member", reason);
     const response = NextResponse.redirect(url);

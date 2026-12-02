@@ -147,7 +147,16 @@ export default function Home() {
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[30%_center] sm:object-center"
+            className="object-cover object-[30%_center] opacity-70 saturate-[0.85] sm:object-center"
+          />
+          {/* Soften the temple: fade it into the navy from the left and bottom. */}
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-linear-to-r from-(--brand-night) via-(--brand-night)/40 to-transparent"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-(--brand-night) to-transparent"
           />
           <Image
             src="/images/hero-dancer.webp"
