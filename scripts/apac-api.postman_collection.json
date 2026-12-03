@@ -1,0 +1,218 @@
+{
+  "info": {
+    "name": "APAC membership verification",
+    "description": "Walks through the APAC member check. Run the requests in order (or use the Collection Runner).\n\nBefore running: set the collection variable `sharedSecret` (Current value only) to the same APAC_SHARED_SECRET the server uses. Never put a real production key in the Initial value or share this collection with it filled in.\n\nRedirects are not followed, so you can see each 307 and its Location header. Postman's cookie jar carries the apac_nonce / apac_verification cookies between requests, like a browser.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "sharedSecret", "value": "" },
+    { "key": "memberId", "value": "" },
+    { "key": "status", "value": "active" },
+    { "key": "expires", "value": "2027-12-31" },
+    { "key": "nonce", "value": "" },
+    { "key": "ts", "value": "" },
+    { "key": "sig", "value": "" },
+    { "key": "stringToSign", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Start check (our site creates the nonce)",
+      "protocolProfileBehavior": { "followRedirects": false },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const location = pm.response.headers.get('Location') || '';",
+              "const match = location.match(/nonce=([a-f0-9]{32})/);",
+              "pm.test('307 redirect to the verify page', () => pm.response.to.have.status(307));",
+              "pm.test('Location carries a 32-hex nonce', () => pm.expect(match).to.not.be.null);",
+              "pm.test('apac_nonce cookie set', () => pm.expect(pm.cookies.has('apac_nonce')).to.be.true);",
+              "if (match) pm.collectionVariables.set('nonce', match[1]);",
+              "// Fresh member ID per run: an ID already used on a paid ticket returns member=used.",
+              "pm.collectionVariables.set('memberId', 'T' + Date.now());",
+              "console.log('Location:', location);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/apac/start?tier=early-bird"
+      }
+    },
+    {
+      "name": "2. Callback - valid result (signed like APAC)",
+      "protocolProfileBehavior": { "followRedirects": false },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// What apacoaches.org does: HMAC-SHA256 over v1|status|member_id|expires|nonce|ts",
+              "const CryptoJS = require('crypto-js');",
+              "const secret = pm.collectionVariables.get('sharedSecret');",
+              "if (!secret) throw new Error('Set the collection variable sharedSecret first.');",
+              "const ts = String(Math.floor(Date.now() / 1000));",
+              "const parts = ['v1', pm.collectionVariables.get('status'), pm.collectionVariables.get('memberId'), pm.collectionVariables.get('expires'), pm.collectionVariables.get('nonce'), ts];",
+              "const stringToSign = parts.join('|');",
+              "const sig = CryptoJS.HmacSHA256(stringToSign, secret).toString(CryptoJS.enc.Hex);",
+              "pm.collectionVariables.set('ts', ts);",
+              "pm.collectionVariables.set('sig', sig);",
+              "pm.collectionVariables.set('stringToSign', stringToSign);",
+              "console.log('string to sign:', stringToSign);",
+              "console.log('sig:', sig);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const location = pm.response.headers.get('Location') || '';",
+              "console.log('Location:', location);",
+              "pm.test('307 redirect', () => pm.response.to.have.status(307));",
+              "pm.test('member=verified', () => pm.expect(location).to.include('member=verified'));",
+              "pm.test('apac_verification cookie set', () => pm.expect(pm.cookies.has('apac_verification')).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/apac/callback?status={{status}}&member_id={{memberId}}&expires={{expires}}&nonce={{nonce}}&ts={{ts}}&sig={{sig}}"
+      }
+    },
+    {
+      "name": "3. Callback - same link again (replay)",
+      "protocolProfileBehavior": { "followRedirects": false },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const location = pm.response.headers.get('Location') || '';",
+              "console.log('Location:', location);",
+              "pm.test('replay rejected: member=expired', () => pm.expect(location).to.include('member=expired'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/apac/callback?status={{status}}&member_id={{memberId}}&expires={{expires}}&nonce={{nonce}}&ts={{ts}}&sig={{sig}}"
+      }
+    },
+    {
+      "name": "4. Callback - tampered member_id",
+      "protocolProfileBehavior": { "followRedirects": false },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const location = pm.response.headers.get('Location') || '';",
+              "console.log('Location:', location);",
+              "pm.test('tampered link rejected: member=invalid', () => pm.expect(location).to.include('member=invalid'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/apac/callback?status={{status}}&member_id={{memberId}}9&expires={{expires}}&nonce={{nonce}}&ts={{ts}}&sig={{sig}}"
+      }
+    },
+    {
+      "name": "5. Callback - signed 6 minutes ago",
+      "protocolProfileBehavior": { "followRedirects": false },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const CryptoJS = require('crypto-js');",
+              "const secret = pm.collectionVariables.get('sharedSecret');",
+              "const ts = String(Math.floor(Date.now() / 1000) - 360);",
+              "const stringToSign = ['v1', pm.collectionVariables.get('status'), pm.collectionVariables.get('memberId'), pm.collectionVariables.get('expires'), pm.collectionVariables.get('nonce'), ts].join('|');",
+              "pm.variables.set('oldTs', ts);",
+              "pm.variables.set('oldSig', CryptoJS.HmacSHA256(stringToSign, secret).toString(CryptoJS.enc.Hex));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const location = pm.response.headers.get('Location') || '';",
+              "console.log('Location:', location);",
+              "pm.test('old link rejected: member=expired', () => pm.expect(location).to.include('member=expired'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/apac/callback?status={{status}}&member_id={{memberId}}&expires={{expires}}&nonce={{nonce}}&ts={{oldTs}}&sig={{oldSig}}"
+      }
+    },
+    {
+      "name": "6. PayPal create-order - member price (uses the verification cookie)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('member price accepted (200 + PayPal sandbox order id)', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().id).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"method\": \"paypal-account\",\n  \"tickets\": [\n    {\n      \"name\": \"Test Member\",\n      \"email\": \"test@example.com\",\n      \"phone\": \"+6281200000000\",\n      \"country\": \"Indonesia\",\n      \"company\": \"Test Co\",\n      \"ticketType\": \"early-bird\",\n      \"isMember\": true,\n      \"memberId\": \"{{memberId}}\"\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/paypal/create-order"
+      }
+    },
+    {
+      "name": "7. PayPal create-order - two member tickets",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('refused: member price is for one person (403)', () => pm.response.to.have.status(403));",
+              "console.log(pm.response.json());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"method\": \"paypal-account\",\n  \"tickets\": [\n    { \"name\": \"Test Member\", \"email\": \"test@example.com\", \"phone\": \"+6281200000000\", \"country\": \"Indonesia\", \"company\": \"Test Co\", \"ticketType\": \"early-bird\", \"isMember\": true, \"memberId\": \"{{memberId}}\" },\n    { \"name\": \"Second Person\", \"email\": \"second@example.com\", \"phone\": \"+6281200000001\", \"country\": \"Indonesia\", \"company\": \"Test Co\", \"ticketType\": \"early-bird\", \"isMember\": true, \"memberId\": \"{{memberId}}\" }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/paypal/create-order"
+      }
+    }
+  ]
+}

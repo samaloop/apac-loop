@@ -286,7 +286,7 @@ export default function PromoCodesAdminPage() {
             label={form.discountType === "percent" ? "Discount (%)" : "Discount (SGD)"}
             hint={
               form.discountType === "percent"
-                ? "1–100. Payment fee is still charged on top."
+                ? "Keep it below 100: PayPal and Xendit can't process a free order."
                 : "In SGD (the base price). Charged in SGD via PayPal, or converted to IDR for Xendit."
             }
           >

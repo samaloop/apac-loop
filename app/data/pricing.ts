@@ -96,12 +96,6 @@ export function formatSGD(sgdAmount: number): string {
   return `S$ ${Math.round(sgdAmount).toLocaleString("en-SG")}`;
 }
 
-// Convert an amount in a provider's charge currency back to SGD. PayPal is
-// already SGD (identity); only Xendit's IDR needs converting.
-export function methodAmountToSGD(amount: number, currency: "IDR" | "SGD", rate: number): number {
-  return currency === "IDR" ? amount / rate : amount;
-}
-
 export const groupRate = {
   minPeople: 3,
   discountPercent: 10,

@@ -2,7 +2,7 @@ import { createInvoice } from "@/lib/xendit";
 import { registrationOpen } from "@/app/data/registration";
 import { getSupabaseServerClient } from "@/lib/supabase";
 import { validateTickets, type RegistrationFields } from "@/lib/validation";
-import { getPaymentMethod, calculateTotal, type PaymentMethodId } from "@/app/data/fees";
+import { getPaymentMethod, type PaymentMethodId } from "@/app/data/fees";
 import { getPricingTier, tierPriceFor, sgdToIDR } from "@/app/data/pricing";
 import { promoDiscount, type AppliedPromo } from "@/app/data/promo";
 import { validatePromoCode } from "@/lib/promo";
@@ -88,8 +88,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "rate_changed", idrRate: rate }, { status: 409 });
   }
   const discountIDR = sgdToIDR(discountSGD, rate);
-  const basePriceIDR = sgdToIDR(basePriceSGD - discountSGD, rate);
-  const total = calculateTotal(method, basePriceIDR);
+  const total = sgdToIDR(basePriceSGD - discountSGD, rate);
 
   let invoice;
   try {

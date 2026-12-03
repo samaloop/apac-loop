@@ -17,8 +17,7 @@ export function normalizePromoCode(code: string): string {
   return code.trim().toUpperCase();
 }
 
-// Discount in SGD (the base currency) on the ticket subtotal, before the
-// payment fee (which is then computed on the discounted subtotal). A fixed
+// Discount in SGD (the base currency) on the ticket subtotal. A fixed
 // discount value is therefore in SGD. Never more than the subtotal.
 export function promoDiscount(promo: AppliedPromo | null, subtotal: number): number {
   if (!promo) return 0;

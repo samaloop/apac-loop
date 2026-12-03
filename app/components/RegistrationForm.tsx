@@ -10,8 +10,6 @@ import {
 } from "@paypal/react-paypal-js";
 import {
   paymentMethods,
-  calculateFee,
-  calculateTotal,
   type PaymentMethod,
 } from "@/app/data/fees";
 import {
@@ -20,7 +18,6 @@ import {
   DEFAULT_TIER_ID,
   sgdToIDR,
   formatSGD,
-  methodAmountToSGD,
 } from "@/app/data/pricing";
 import { helpWhatsAppUrl } from "@/app/data/event";
 import { promoDiscount, describePromo, type AppliedPromo } from "@/app/data/promo";
@@ -153,9 +150,7 @@ function toMethodCurrency(method: PaymentMethod, sgd: number, rate: number): num
 
 // The review-step price breakdown, every line in SGD (the base currency),
 // plus the exact amount the chosen provider will actually charge (SGD via
-// PayPal, IDR via Xendit).
-// The fee is computed in the charge currency, so its SGD figure is converted
-// back and is approximate.
+// PayPal, IDR via Xendit). No payment fee is added: the price is fixed.
 function breakdownFor(
   method: PaymentMethod,
   tickets: TicketPayload[],
@@ -164,33 +159,14 @@ function breakdownFor(
 ) {
   const subtotalSGD = basePriceSGDFor(tickets);
   const promoSGD = promoDiscount(promo, subtotalSGD);
-  const feeSGD = methodAmountToSGD(
-    calculateFee(method, basePriceFor(method, tickets, promo, rate)),
-    method.currency,
-    rate
-  );
-  const chargeTotal = calculateTotal(method, basePriceFor(method, tickets, promo, rate));
+  const totalSGD = subtotalSGD - promoSGD;
   return {
     subtotalSGD,
     promoSGD,
-    feeSGD,
-    totalSGD: subtotalSGD - promoSGD + feeSGD,
-    chargeTotal,
+    totalSGD,
+    chargeTotal: toMethodCurrency(method, totalSGD, rate),
     currency: method.currency,
   };
-}
-
-// What the payment fee and total are computed on — the subtotal minus the
-// promo discount (both in SGD), converted to the method's currency the same
-// way the server does, so the preview matches the amount actually charged.
-function basePriceFor(
-  method: PaymentMethod,
-  tickets: TicketPayload[],
-  promo: AppliedPromo | null,
-  rate: number
-): number {
-  const subtotalSGD = basePriceSGDFor(tickets);
-  return toMethodCurrency(method, subtotalSGD - promoDiscount(promo, subtotalSGD), rate);
 }
 
 function formatAmount(amount: number, currency: "IDR" | "SGD"): string {
@@ -802,18 +778,12 @@ export default function RegistrationForm({
                 <PaymentMethodGroup
                   title="Pay with PayPal (SGD)"
                   methods={paypalMethods}
-                  tickets={tickets}
-                  promo={appliedPromo}
-                  rate={rate}
                   selectedId={selectedMethod?.id ?? null}
                   onSelect={setSelectedMethod}
                 />
                 <PaymentMethodGroup
                   title="Pay with Xendit (IDR)"
                   methods={xenditMethods}
-                  tickets={tickets}
-                  promo={appliedPromo}
-                  rate={rate}
                   selectedId={selectedMethod?.id ?? null}
                   onSelect={setSelectedMethod}
                 />
@@ -879,16 +849,12 @@ export default function RegistrationForm({
                             <span>−{formatSGD(b.promoSGD)}</span>
                           </div>
                         )}
-                        <div className="flex items-center justify-between">
-                          <span>Payment fee</span>
-                          <span>+{formatSGD(b.feeSGD)}</span>
-                        </div>
                         <div className="mt-2 flex items-center justify-between border-t border-(--brand-rule) pt-3">
                           <span className="font-bold">Total</span>
-                          <span className="text-right text-2xl font-bold">
+                          <span className={`text-right text-2xl ${b.currency === "IDR" ? "" : "font-bold"}`}>
                             {formatSGD(b.totalSGD)}
                             {b.currency === "IDR" && (
-                              <span className="block text-sm font-medium">
+                              <span className="block font-bold">
                                 You pay {formatAmount(b.chargeTotal, b.currency)}
                               </span>
                             )}
@@ -896,7 +862,7 @@ export default function RegistrationForm({
                         </div>
                         <p className="text-sm">
                           {b.currency === "IDR"
-                            ? `Prices are in Singapore Dollars (SGD). Xendit charges the equivalent in Indonesian Rupiah (IDR) at today's rate of S$ 1 = Rp ${rate.toLocaleString("id-ID")} (European Central Bank reference rate); your bank may add a conversion fee.`
+                            ? `Prices are in Singapore Dollars (SGD). Xendit charges the equivalent in Indonesian Rupiah (IDR) at today's rate of S$ 1 = Rp ${rate.toLocaleString("id-ID")}; your bank may add a conversion fee.`
                             : "You pay in Singapore Dollars (SGD) via PayPal."}
                         </p>
                       </div>
@@ -954,17 +920,11 @@ export default function RegistrationForm({
 function PaymentMethodGroup({
   title,
   methods,
-  tickets,
-  promo,
-  rate,
   selectedId,
   onSelect,
 }: {
   title: string;
   methods: PaymentMethod[];
-  tickets: TicketPayload[];
-  promo: AppliedPromo | null;
-  rate: number;
   selectedId: string | null;
   onSelect: (method: PaymentMethod) => void;
 }) {
@@ -974,7 +934,6 @@ function PaymentMethodGroup({
       <div className="flex flex-col gap-2">
         {methods.map((method) => {
           const isSelected = selectedId === method.id;
-          const fee = calculateFee(method, basePriceFor(method, tickets, promo, rate));
           return (
             <label
               key={method.id}
@@ -998,7 +957,6 @@ function PaymentMethodGroup({
                     <p className="text-sm">{method.description}</p>
                   </div>
                 </div>
-                <span className="shrink-0 text-sm">+{formatSGD(methodAmountToSGD(fee, method.currency, rate))}</span>
               </div>
               {(method.badges || method.cardNetworks) && (
                 <div className="flex flex-wrap items-center gap-1.5 pl-8">

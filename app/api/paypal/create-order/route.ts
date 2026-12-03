@@ -1,6 +1,6 @@
 import { createOrder } from "@/lib/paypal";
 import { registrationOpen } from "@/app/data/registration";
-import { getPaymentMethod, calculateTotal } from "@/app/data/fees";
+import { getPaymentMethod } from "@/app/data/fees";
 import { getPricingTier, tierPriceFor } from "@/app/data/pricing";
 import { promoDiscount, type AppliedPromo } from "@/app/data/promo";
 import { validatePromoCode } from "@/lib/promo";
@@ -55,9 +55,9 @@ export async function POST(request: Request) {
     promo = promoResult.promo;
   }
   // basePrice is in SGD (the base currency) and PayPal is charged in SGD, so
-  // the discounted subtotal goes straight to the fee/total with no conversion.
+  // the discounted subtotal is charged as is, with no conversion.
   const discountedBaseSGD = basePrice - promoDiscount(promo, basePrice);
-  const total = calculateTotal(method, discountedBaseSGD).toFixed(2);
+  const total = discountedBaseSGD.toFixed(2);
 
   try {
     const orderId = await createOrder(total, "SGD", promo?.code);
