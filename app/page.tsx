@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { event, helpWhatsAppUrl } from "./data/event";
+import { contactEmailUrl, event } from "./data/event";
 import { pillars } from "./data/pillars";
 import { venue } from "./data/venue";
 import Countdown from "./components/Countdown";
@@ -16,6 +16,19 @@ import {
   tierStatus,
   type TierStatus,
 } from "./data/pricing";
+
+// Title above a row of the speaker lineup, with a rule either side.
+function SpeakerRowLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex w-full max-w-3xl items-center gap-4">
+      <span className="h-px flex-1 bg-white/30" aria-hidden />
+      <h3 className="text-center text-sm font-bold uppercase tracking-[0.14em] text-(--brand-yellow) sm:text-base">
+        {children}
+      </h3>
+      <span className="h-px flex-1 bg-white/30" aria-hidden />
+    </div>
+  );
+}
 
 // A speaker card in the lineup. Speakers with a profile page link to it and
 // lift, zoom and show "View profile" on hover / keyboard focus.
@@ -340,22 +353,28 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-6 sm:gap-10">
-            {mainSpeakers.map((speaker) => (
-              <SpeakerTile key={speaker.slug} speaker={speaker} size="lg" />
-            ))}
-            {mysteryFirstRow.map((color, i) => (
-              <MysteryCard key={`first-${i}`} color={color} size="lg" />
-            ))}
+          <div className="flex w-full flex-col items-center gap-6">
+            <SpeakerRowLabel>Keynote speakers</SpeakerRowLabel>
+            <div className="flex flex-wrap justify-center gap-6 sm:gap-10">
+              {mainSpeakers.map((speaker) => (
+                <SpeakerTile key={speaker.slug} speaker={speaker} size="lg" />
+              ))}
+              {mysteryFirstRow.map((color, i) => (
+                <MysteryCard key={`first-${i}`} color={color} size="lg" />
+              ))}
+            </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 sm:grid-cols-6 sm:gap-8">
-            {featuredSpeakers.map((speaker) => (
-              <SpeakerTile key={speaker.slug} speaker={speaker} size="sm" />
-            ))}
-            {mysteryGrid.slice(featuredSpeakers.length).map((color, i) => (
-              <MysteryCard key={i} color={color} />
-            ))}
+          <div className="flex w-full flex-col items-center gap-6">
+            <SpeakerRowLabel>Breakout speakers &amp; facilitators</SpeakerRowLabel>
+            <div className="grid grid-cols-3 gap-4 sm:grid-cols-6 sm:gap-8">
+              {featuredSpeakers.map((speaker) => (
+                <SpeakerTile key={speaker.slug} speaker={speaker} size="sm" />
+              ))}
+              {mysteryGrid.slice(featuredSpeakers.length).map((color, i) => (
+                <MysteryCard key={i} color={color} />
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -564,7 +583,7 @@ export default function Home() {
               <span>
                 Group Pass
                 <span className="block text-[11px] font-medium normal-case tracking-normal text-white/80">
-                  per person, {GROUP_MIN_SIZE}–{GROUP_MAX_SIZE} people
+                  per person, {GROUP_MIN_SIZE} people
                 </span>
               </span>
             </div>
@@ -609,7 +628,7 @@ export default function Home() {
                   {price(tier.memberPrice, "APAC Member")}
                   {price(tier.nonMemberPrice, "Non-Member")}
                   <div className="col-span-2 md:col-span-1">
-                    {price(tier.groupPricePerPerson, `Group Pass, per person (${GROUP_MIN_SIZE}–${GROUP_MAX_SIZE})`)}
+                    {price(tier.groupPricePerPerson, `Group Pass, per person (${GROUP_MIN_SIZE} people)`)}
                   </div>
                 </div>
               );
@@ -633,10 +652,14 @@ export default function Home() {
             </div>
             <div className="flex flex-col gap-4 text-(--brand-ink)">
               <p className="text-sm leading-6">
-                All prices are in Singapore Dollars (SGD) and include applicable Indonesian taxes. The APAC
-                Member rate is confirmed by logging in to your apacoaches.org account. Bringing more than{" "}
+                All prices are quoted in Singapore Dollars (SGD) and include applicable Indonesian taxes.
+                PayPal charges in SGD; Indonesian payment methods via Xendit charge the IDR equivalent at
+                the day’s exchange rate. Flights, accommodation, airport transfers, travel insurance and
+                personal expenses are not included. Tickets are non-refundable for participant cancellations
+                but transferable. The APAC Member rate is confirmed by logging in to your apacoaches.org
+                account. Bringing more than{" "}
                 {GROUP_MAX_SIZE} people?{" "}
-                <a href={helpWhatsAppUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">
+                <a href={contactEmailUrl} className="font-bold underline">
                   Contact us
                 </a>
                 .
@@ -696,11 +719,15 @@ export default function Home() {
               Find answers about tickets, travel, conference language, accessibility and the Cultural
               Dinner.
             </p>
+            <Link
+              href="/faq"
+              className="btn-outline mt-4 flex h-12 w-fit items-center rounded-full border-2 border-(--brand-ink) px-7 text-sm font-bold uppercase text-(--brand-ink)"
+            >
+              Read all FAQs
+            </Link>
             <p className="mt-6 text-sm">Can’t find what you need?</p>
             <a
-              href={helpWhatsAppUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={contactEmailUrl}
               className="link-arrow flex w-fit items-center gap-2 border-b-2 border-(--brand-ink) pb-1 text-sm font-bold text-(--brand-ink)"
             >
               Contact the conference team

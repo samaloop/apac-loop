@@ -3,16 +3,18 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { helpWhatsAppUrl } from "@/app/data/event";
 import RegisterLink from "@/app/components/RegisterLink";
 
-// Navigation from the redesign. /pricing, /speakers and /sponsors still
-// exist but are no longer linked here.
+// Editorial master, section 10: HOME | ABOUT | AGENDA | SPEAKERS | VENUE & BALI
+// | HELP | REGISTER NOW. Speakers points at the home page lineup until the
+// Speakers page is built; Help is the FAQ page.
 const links = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/agenda", label: "Agenda" },
+  { href: "/#speakers", label: "Speakers" },
   { href: "/venue", label: "Venue & Bali" },
+  { href: "/faq", label: "Help" },
 ];
 
 function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
@@ -34,15 +36,6 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
           </Link>
         );
       })}
-      <a
-        href={helpWhatsAppUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={onNavigate}
-        className="py-2 uppercase text-white transition-colors hover:text-(--brand-yellow)"
-      >
-        Help
-      </a>
     </>
   );
 }
@@ -58,7 +51,7 @@ export default function Navbar() {
       className={`${pathname === "/" ? "bg-(--brand-night)" : "bg-(--brand-blue)"} font-[family-name:var(--font-brand)] text-white`}
     >
       <div className="mx-auto flex w-full max-w-6xl items-center justify-end gap-6 px-6 py-4">
-        <nav className="hidden items-center gap-8 text-sm md:flex">
+        <nav className="hidden items-center gap-6 text-sm md:flex lg:gap-8">
           <NavLinks pathname={pathname} />
           <RegisterLink
             href="/register"

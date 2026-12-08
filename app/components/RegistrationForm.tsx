@@ -16,12 +16,11 @@ import {
   currentTier,
   orderSubtotalSGD,
   ticketPriceFor,
-  GROUP_MIN_SIZE,
   GROUP_MAX_SIZE,
   sgdToIDR,
   formatSGD,
 } from "@/app/data/pricing";
-import { helpWhatsAppUrl } from "@/app/data/event";
+import { contactEmailUrl, event, helpWhatsAppUrl } from "@/app/data/event";
 import { promoDiscount, describePromo, type AppliedPromo } from "@/app/data/promo";
 import { countries, DEFAULT_DIAL_COUNTRY } from "@/app/data/countries";
 
@@ -34,6 +33,14 @@ type Attendee = {
   phoneCountry: string;
   country: string;
   company: string;
+  // Required: who to call in an emergency during the conference.
+  emergencyName: string;
+  emergencyPhone: string;
+  emergencyPhoneCountry: string;
+  // Optional extras (editorial master, checkout step 2).
+  jobTitle: string;
+  dietary: string;
+  accessibility: string;
   memberId: string;
 };
 
@@ -44,15 +51,15 @@ type Attendee = {
 type TicketKind = "member" | "general" | "group";
 
 const TICKET_OPTIONS: { kind: TicketKind; name: string; audience: string }[] = [
-  { kind: "member", name: "APAC Member", audience: "Confirm by logging in to your APAC account" },
-  { kind: "general", name: "General Admission", audience: "For coaches, leaders and changemakers" },
+  { kind: "member", name: "APAC Member", audience: "For eligible current APAC members" },
+  { kind: "general", name: "Non-Member", audience: "For coaches, leaders and changemakers" },
   { kind: "group", name: "Group Pass", audience: "For teams learning together" },
 ];
 
 const STEPS = ["Choose ticket", "Your details", "Review & payment"];
 
-const MIN_GROUP_SIZE = GROUP_MIN_SIZE;
-const MAX_GROUP_SIZE = GROUP_MAX_SIZE;
+// The Group Pass is for exactly this many people.
+const GROUP_SIZE = GROUP_MAX_SIZE;
 
 function emptyAttendee(): Attendee {
   return {
@@ -63,6 +70,12 @@ function emptyAttendee(): Attendee {
     phoneCountry: DEFAULT_DIAL_COUNTRY,
     country: "",
     company: "",
+    emergencyName: "",
+    emergencyPhone: "",
+    emergencyPhoneCountry: DEFAULT_DIAL_COUNTRY,
+    jobTitle: "",
+    dietary: "",
+    accessibility: "",
     memberId: "",
   };
 }
@@ -76,7 +89,20 @@ function dialCodeFor(countryCode: string): string {
   return countries.find((c) => c.code === countryCode)?.dial ?? "";
 }
 
-type FieldKey = Exclude<keyof Attendee, "memberId" | "phoneCountry">;
+type FieldKey = Exclude<
+  keyof Attendee,
+  "memberId" | "phoneCountry" | OptionalKey | "emergencyName" | "emergencyPhone" | "emergencyPhoneCountry"
+>;
+const EMERGENCY_NAME_LABEL = "Emergency contact name";
+const EMERGENCY_PHONE_LABEL = "Emergency contact phone";
+type OptionalKey = "jobTitle" | "dietary" | "accessibility";
+
+// Not required; shown under the required fields for every participant.
+const optionalFields: { key: OptionalKey; label: string; hint?: string; wide?: boolean }[] = [
+  { key: "jobTitle", label: "Job title / professional role" },
+  { key: "dietary", label: "Dietary requirements / food allergies", hint: "For example halal, vegetarian, vegan or allergies." },
+  { key: "accessibility", label: "Accessibility requirements", hint: "Anything that would help you take part fully.", wide: true },
+];
 
 const fields: { key: FieldKey; label: string; type: string; autoComplete: string }[] = [
   { key: "firstName", label: "First name", type: "text", autoComplete: "given-name" },
@@ -84,7 +110,7 @@ const fields: { key: FieldKey; label: string; type: string; autoComplete: string
   { key: "email", label: "Email address", type: "email", autoComplete: "email" },
   { key: "phone", label: "WhatsApp / phone", type: "tel", autoComplete: "tel" },
   { key: "country", label: "Country / region", type: "text", autoComplete: "country-name" },
-  { key: "company", label: "Organization", type: "text", autoComplete: "organization" },
+  { key: "company", label: "Organisation", type: "text", autoComplete: "organization" },
 ];
 
 // Same demo/live switch as lib/paypal.ts (server side) — keep both in sync.
@@ -107,6 +133,11 @@ type TicketPayload = {
   phone: string;
   country: string;
   company: string;
+  emergencyContactName: string;
+  emergencyContactPhone: string;
+  jobTitle: string;
+  dietary: string;
+  accessibility: string;
   ticketType: string;
   isMember: boolean;
   memberId: string;
@@ -130,6 +161,11 @@ function toPayload(
     ticketType: tierId,
     isMember: kind === "member",
     memberId: kind === "member" ? verifiedMemberId : "",
+    emergencyContactName: attendee.emergencyName.trim(),
+    emergencyContactPhone: `+${dialCodeFor(attendee.emergencyPhoneCountry)} ${attendee.emergencyPhone.trim()}`,
+    jobTitle: attendee.jobTitle.trim(),
+    dietary: attendee.dietary.trim(),
+    accessibility: attendee.accessibility.trim(),
   }));
 }
 
@@ -184,6 +220,8 @@ function attendeeMissingFields(attendee: Attendee, kind: TicketKind, memberVerif
       return attendee[key].trim() === "";
     })
     .map(({ label }) => label);
+  if (!attendee.emergencyName.trim()) missing.push(EMERGENCY_NAME_LABEL);
+  if (attendee.emergencyPhone.replace(/\D/g, "").length < MIN_PHONE_DIGITS) missing.push(EMERGENCY_PHONE_LABEL);
   if (kind === "member" && !memberVerified) {
     missing.push(MEMBERSHIP_LABEL);
   }
@@ -195,7 +233,7 @@ const MEMBER_MESSAGES: Record<string, { ok: boolean; text: string }> = {
   verified: { ok: true, text: "Your APAC membership is confirmed." },
   inactive: {
     ok: false,
-    text: "We couldn't find an active APAC membership on that account. You can renew on apacoaches.org, or register with a General Admission ticket.",
+    text: "We couldn't find an active APAC membership on that account. You can renew on apacoaches.org, or register with a Non-Member ticket.",
   },
   used: { ok: false, text: "This APAC membership has already been used to register." },
   expired: { ok: false, text: "The confirmation took too long or was already used. Please confirm your membership again." },
@@ -284,7 +322,7 @@ async function createPayPalOrder(
   const response = await fetch("/api/paypal/create-order", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ method: methodId, tickets, promoCode }),
+    body: JSON.stringify({ method: methodId, tickets, promoCode, acceptedTerms: true }),
   });
   const data = (await response.json()) as { id?: string; error?: string };
   if (!data.id) {
@@ -307,12 +345,16 @@ export default function RegistrationForm({
   const tier = currentTier();
   const tierId = tier.id;
   const memberMessage = MEMBER_MESSAGES[searchParams.get("member") ?? ""] ?? null;
+  // Back from a cancelled or failed Xendit payment (?payment=failed).
+  const paymentFailed = searchParams.get("payment") === "failed";
   const memberVerified = memberVerification !== null;
 
   const [step, setStep] = useState(0);
   const [kind, setKind] = useState<TicketKind>("general");
   const [attendees, setAttendees] = useState<Attendee[]>([emptyAttendee()]);
   const [consent, setConsent] = useState(false);
+  // Step 3: Registration Terms & Conditions must be accepted before paying.
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -366,9 +408,9 @@ export default function RegistrationForm({
     setKind(next);
     setAttendees((current) => {
       if (next === "group") {
-        return current.length >= MIN_GROUP_SIZE
-          ? current
-          : [...current, ...Array.from({ length: MIN_GROUP_SIZE - current.length }, emptyAttendee)];
+        return current.length >= GROUP_SIZE
+          ? current.slice(0, GROUP_SIZE)
+          : [...current, ...Array.from({ length: GROUP_SIZE - current.length }, emptyAttendee)];
       }
       return current.slice(0, 1);
     });
@@ -377,15 +419,6 @@ export default function RegistrationForm({
   function updateAttendee(index: number, key: keyof Attendee, value: string) {
     setAttendees((current) =>
       current.map((attendee, i) => (i === index ? { ...attendee, [key]: value } : attendee))
-    );
-  }
-
-  function setGroupSize(size: number) {
-    const clamped = Math.min(MAX_GROUP_SIZE, Math.max(MIN_GROUP_SIZE, size));
-    setAttendees((current) =>
-      clamped > current.length
-        ? [...current, ...Array.from({ length: clamped - current.length }, emptyAttendee)]
-        : current.slice(0, clamped)
     );
   }
 
@@ -420,7 +453,7 @@ export default function RegistrationForm({
   }
 
   function handlePaymentError() {
-    setError("PayPal ran into a problem. Please try again.");
+    setError(`Your payment could not be completed. Please try again or contact ${event.email} for assistance.`);
     setSubmitting(false);
   }
 
@@ -466,6 +499,7 @@ export default function RegistrationForm({
           method: selectedMethod.id,
           promoCode: appliedPromo?.code,
           idrRate: rate,
+          acceptedTerms: true,
         }),
       });
       const result = (await response.json()) as { invoiceUrl?: string; error?: string; idrRate?: number };
@@ -489,7 +523,7 @@ export default function RegistrationForm({
 
   // Per-person price shown on each ticket option.
   const priceSGDFor = (option: TicketKind) =>
-    ticketPriceFor(tier, option === "member", option === "group" ? MIN_GROUP_SIZE : 1);
+    ticketPriceFor(tier, option === "member", option === "group" ? GROUP_SIZE : 1);
   const selectedOption = TICKET_OPTIONS.find((option) => option.kind === kind)!;
 
   return (
@@ -512,9 +546,13 @@ export default function RegistrationForm({
                 ? `${tier.name} pricing. All prices include applicable Indonesian taxes and the APAC Cultural Dinner.`
                 : step === 1
                   ? "Fields marked with an asterisk are required."
-                  : "Check your order, then choose how to pay."}
+                  : "Review your ticket category, participant details and total amount before proceeding."}
             </p>
           </div>
+
+          {paymentFailed && step === 0 && (
+            <ErrorNotice>{`Your payment could not be completed. Please try again or contact ${event.email} for assistance.`}</ErrorNotice>
+          )}
 
           {step === 0 && (
             <>
@@ -553,32 +591,16 @@ export default function RegistrationForm({
               {kind === "group" && (
                 <div className="flex flex-wrap items-center justify-between gap-4 border-2 border-dashed border-(--brand-blue)/40 px-5 py-4">
                   <div>
-                    <p className="text-lg font-bold">Number of people</p>
+                    <p className="text-lg font-bold">Group Pass for {GROUP_SIZE} people</p>
                     <p className="text-sm">
-                      {MIN_GROUP_SIZE} to {MAX_GROUP_SIZE} per order
+                      Bringing more people?{" "}
+                      <a href={contactEmailUrl} className="font-bold underline">
+                        Contact us
+                      </a>{" "}
+                      for group and corporate registration.
                     </p>
                   </div>
-                  <div className="flex items-center gap-4">
-                    <button
-                      type="button"
-                      onClick={() => setGroupSize(attendees.length - 1)}
-                      disabled={attendees.length <= MIN_GROUP_SIZE}
-                      className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-(--brand-blue) text-xl font-bold transition-colors enabled:hover:bg-(--brand-blue) enabled:hover:text-white disabled:opacity-40"
-                      aria-label="Remove a person"
-                    >
-                      −
-                    </button>
-                    <span className="w-8 text-center text-2xl font-bold">{attendees.length}</span>
-                    <button
-                      type="button"
-                      onClick={() => setGroupSize(attendees.length + 1)}
-                      disabled={attendees.length >= MAX_GROUP_SIZE}
-                      className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-(--brand-blue) text-xl font-bold transition-colors enabled:hover:bg-(--brand-blue) enabled:hover:text-white disabled:opacity-40"
-                      aria-label="Add a person"
-                    >
-                      +
-                    </button>
-                  </div>
+                  <span className="text-2xl font-bold">{GROUP_SIZE} × {formatSGD(priceSGDFor("group"))}</span>
                 </div>
               )}
 
@@ -636,7 +658,7 @@ export default function RegistrationForm({
                                   className={`${fieldClass} min-w-0 flex-1 ${errorClass}`}
                                 />
                               </div>
-                              <span className="text-sm">Preferably your WhatsApp number.</span>
+                              <span className="text-sm">Include your country dialling code. Preferably your WhatsApp number.</span>
                             </div>
                           );
                         }
@@ -677,11 +699,53 @@ export default function RegistrationForm({
                               className={`${inputClass} ${errorClass}`}
                             />
                             {key === "email" && (
-                              <span className="text-sm">The ticket is sent to this email.</span>
+                              <span className="text-sm">Your ticket will be sent to this email.</span>
                             )}
                           </label>
                         );
                       })}
+                      <label className="flex flex-col gap-3">
+                        <span className="text-lg font-bold sm:text-2xl">{EMERGENCY_NAME_LABEL} *</span>
+                        <input
+                          type="text"
+                          autoComplete="off"
+                          maxLength={120}
+                          value={attendee.emergencyName}
+                          onChange={(event) => updateAttendee(index, "emergencyName", event.target.value)}
+                          aria-invalid={missing.includes(EMERGENCY_NAME_LABEL)}
+                          className={`${inputClass} ${missing.includes(EMERGENCY_NAME_LABEL) ? "border-2 border-[#c22f2f]" : ""}`}
+                        />
+                        <span className="text-sm">Someone we can contact if you need help during the conference.</span>
+                      </label>
+                      <div className="flex flex-col gap-3">
+                        <span className="text-lg font-bold sm:text-2xl" id={`emergency-phone-label-${index}`}>
+                          {EMERGENCY_PHONE_LABEL} *
+                        </span>
+                        <div className="flex gap-2" role="group" aria-labelledby={`emergency-phone-label-${index}`}>
+                          <select
+                            value={attendee.emergencyPhoneCountry}
+                            onChange={(event) => updateAttendee(index, "emergencyPhoneCountry", event.target.value)}
+                            aria-label="Emergency contact dialling code"
+                            className={`${fieldClass} w-32 shrink-0 px-2`}
+                          >
+                            {countries.map((country) => (
+                              <option key={country.code} value={country.code}>
+                                {country.code} +{country.dial}
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            type="tel"
+                            inputMode="tel"
+                            autoComplete="off"
+                            value={attendee.emergencyPhone}
+                            onChange={(event) => updateAttendee(index, "emergencyPhone", event.target.value)}
+                            aria-label="Emergency contact phone number"
+                            aria-invalid={missing.includes(EMERGENCY_PHONE_LABEL)}
+                            className={`${fieldClass} min-w-0 flex-1 ${missing.includes(EMERGENCY_PHONE_LABEL) ? "border-2 border-[#c22f2f]" : ""}`}
+                          />
+                        </div>
+                      </div>
                       {kind === "member" && (
                         <div
                           className={`flex flex-col gap-4 border-2 px-5 py-5 md:col-span-2 ${
@@ -713,6 +777,22 @@ export default function RegistrationForm({
                           )}
                         </div>
                       )}
+                      {optionalFields.map(({ key, label, hint, wide }) => (
+                        <label key={key} className={`flex flex-col gap-3 ${wide ? "md:col-span-2" : ""}`}>
+                          <span className="text-lg font-bold sm:text-2xl">
+                            {label} <span className="text-base font-medium text-(--brand-text)">(optional)</span>
+                          </span>
+                          <input
+                            type="text"
+                            value={attendee[key]}
+                            onChange={(event) => updateAttendee(index, key, event.target.value)}
+                            maxLength={key === "jobTitle" ? 120 : 300}
+                            autoComplete={key === "jobTitle" && index === 0 ? "organization-title" : "off"}
+                            className={inputClass}
+                          />
+                          {hint && <span className="text-sm">{hint}</span>}
+                        </label>
+                      ))}
                     </div>
                   </fieldset>
                 );
@@ -726,8 +806,8 @@ export default function RegistrationForm({
                   className="mt-1 h-7 w-7 shrink-0 accent-(--brand-blue)"
                 />
                 <span className="text-base sm:text-lg">
-                  I confirm that the information provided is accurate and agree to receive registration
-                  updates.
+                  I confirm that the information provided is accurate and agree to receive registration-related
+                  communications.
                 </span>
               </label>
 
@@ -862,13 +942,29 @@ export default function RegistrationForm({
                         </div>
                         <p className="text-sm">
                           {b.currency === "IDR"
-                            ? `Prices are in Singapore Dollars (SGD). Xendit charges the equivalent in Indonesian Rupiah (IDR) at today's rate of S$ 1 = Rp ${rate.toLocaleString("id-ID")}; your bank may add a conversion fee.`
-                            : "You pay in Singapore Dollars (SGD) via PayPal."}
+                            ? `Prices are quoted in SGD. Xendit charges the amount in Indonesian Rupiah (IDR) based on today's exchange rate (S$ 1 = Rp ${rate.toLocaleString("id-ID")}). Any additional bank or currency conversion charges imposed by your bank or payment provider are your responsibility.`
+                            : "Prices are quoted in SGD and PayPal charges in Singapore Dollars (SGD). Any additional bank or currency conversion charges imposed by your bank or payment provider are your responsibility."}
                         </p>
                       </div>
                     );
                   })()}
               </div>
+
+              <label className="flex items-start gap-4">
+                <input
+                  type="checkbox"
+                  checked={termsAccepted}
+                  onChange={(event) => setTermsAccepted(event.target.checked)}
+                  className="mt-1 h-7 w-7 shrink-0 accent-(--brand-blue)"
+                />
+                <span className="text-base sm:text-lg">
+                  I have read and agree to the{" "}
+                  <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-bold underline">
+                    Conference Registration Terms &amp; Conditions
+                  </a>
+                  . *
+                </span>
+              </label>
 
               {error && <ErrorNotice>{error}</ErrorNotice>}
 
@@ -876,12 +972,15 @@ export default function RegistrationForm({
                 <PillButton variant="outline" onClick={() => setStep(1)} disabled={submitting || xenditLoading}>
                   Edit details
                 </PillButton>
-                {selectedMethod?.provider === "xendit" && (
+                {selectedMethod && !termsAccepted && (
+                  <p className="self-center text-base font-medium">Tick the Terms &amp; Conditions box above to continue to payment.</p>
+                )}
+                {selectedMethod?.provider === "xendit" && termsAccepted && (
                   <PillButton onClick={payWithXendit} disabled={xenditLoading}>
                     {xenditLoading ? "Redirecting…" : "Pay now"}
                   </PillButton>
                 )}
-                {selectedMethod?.provider === "paypal" && (
+                {selectedMethod?.provider === "paypal" && termsAccepted && (
                   <PayPalScriptProvider options={paypalOptions}>
                     <PayPalButtons
                       disabled={submitting}

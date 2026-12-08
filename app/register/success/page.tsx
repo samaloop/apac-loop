@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { helpWhatsAppUrl } from "../../data/event";
+import { contactEmailUrl, event } from "../../data/event";
 import PageHero from "../../components/PageHero";
 
 export const metadata: Metadata = {
-  title: "You're registered | APAC Coaching Conference 2027",
-  description: "Registration confirmed for APAC Coaching Conference 2027.",
+  title: "You're registered | APAC Coaching Conference Bali 2027",
+  description: "Registration confirmed for APAC Coaching Conference Bali 2027.",
 };
 
 export default function RegisterSuccessPage() {
@@ -16,16 +16,17 @@ export default function RegisterSuccessPage() {
         eyebrowClassName="text-white"
         title="See you at"
         highlight="the frontier."
-        description="We’ve sent a QR-code ticket to the email address you registered with. Bring it, printed or on your phone, to check in at the venue."
+        description="Thank you for registering! We look forward to welcoming you to Bali. Your registration confirmation will be sent to your email."
       />
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-16 text-lg">
         <p className="text-2xl font-bold">See you in Bali, 22–23 September 2027!</p>
+        <p>Your confirmation includes a QR code. Bring it, printed or on your phone, to check in at the venue.</p>
         <p>
-          Not receiving the email? Check your spam folder first, then{" "}
-          <a href={helpWhatsAppUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">
-            contact us on WhatsApp
-          </a>
-          .
+          Paid but no confirmation yet? Check your spam or junk folder first, then contact our conference team at{" "}
+          <a href={contactEmailUrl} className="font-bold underline">
+            {event.email}
+          </a>{" "}
+          with your registration details and proof of payment.
         </p>
         <div className="flex flex-wrap gap-4">
           <Link

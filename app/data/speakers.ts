@@ -1,5 +1,5 @@
-// Confirmed speakers. "main" speakers sit in the large top row of the home
-// page's lineup; "featured" ones in the smaller grid below it. Speakers with a
+// Confirmed speakers. "main" = keynote speakers (the large top row of the home
+// page lineup); "featured" = breakout speakers and facilitators (the smaller grid below it). Speakers with a
 // `profile` get their own page at /speakers/<slug>, and their card links to it.
 //
 // Bio text is the speaker's approved copy, used word for word unless a

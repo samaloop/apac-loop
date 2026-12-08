@@ -62,6 +62,11 @@ export type Ticket = {
   phone: string;
   country: string;
   company: string;
+  emergency_contact_name: string | null;
+  emergency_contact_phone: string | null;
+  job_title: string | null;
+  dietary_requirements: string | null;
+  accessibility_requirements: string | null;
   ticket_type: string;
   is_member: boolean;
   member_id: string | null;

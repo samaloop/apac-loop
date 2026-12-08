@@ -125,7 +125,7 @@ export function buildTicketEmailHtml({ name, ticketCode }: { name: string; ticke
   const body = `${heroRows("Ticket confirmed")}
         <tr>
           <td class="px" style="padding:32px 40px 0 40px;">
-            <p style="margin:0; font-size:16px; line-height:1.65; color:${C.text};">You're registered, <strong style="color:${C.blue};">${safeName}</strong>! Your ticket is below. Show the QR code at check-in.</p>
+            <p style="margin:0; font-size:16px; line-height:1.65; color:${C.text};">Thank you for registering, <strong style="color:${C.blue};">${safeName}</strong>! You are joining us at ${escapeHtml(event.name)}, ${escapeHtml(event.date)}, ${escapeHtml(venue.name)}. Keep this confirmation for check-in: show the QR code below. Further event information will be shared before the conference.</p>
           </td>
         </tr>
         <tr>
@@ -191,7 +191,7 @@ export async function sendTicketEmail({ to, name, ticketCode }: SendTicketEmailA
   const { error } = await resend.emails.send({
     from,
     to,
-    subject: `Your ticket for ${event.name}`,
+    subject: "Your APAC Coaching Conference Bali 2027 registration",
     html: buildTicketEmailHtml({ name, ticketCode }),
     attachments: [
       {
@@ -222,6 +222,11 @@ export type AdminNotificationAttendee = {
   phone: string;
   country: string;
   company: string;
+  emergencyContactName?: string | null;
+  emergencyContactPhone?: string | null;
+  jobTitle?: string | null;
+  dietary?: string | null;
+  accessibility?: string | null;
   ticketCode: string;
   isMember: boolean;
   memberId: string | null;
@@ -271,7 +276,11 @@ export function buildAdminNotificationHtml({
                     ${detailRow("Email", `<a href="mailto:${escapeHtml(attendee.email)}" style="color:${C.blue};">${escapeHtml(attendee.email)}</a>`)}
                     ${detailRow("Phone", escapeHtml(attendee.phone))}
                     ${detailRow("Country", escapeHtml(attendee.country))}
-                    ${detailRow("Company", escapeHtml(attendee.company))}
+                    ${detailRow("Organisation", escapeHtml(attendee.company))}
+                    ${attendee.emergencyContactName ? detailRow("Emergency contact", `${escapeHtml(attendee.emergencyContactName)}${attendee.emergencyContactPhone ? ` · ${escapeHtml(attendee.emergencyContactPhone)}` : ""}`) : ""}
+                    ${attendee.jobTitle ? detailRow("Job title", escapeHtml(attendee.jobTitle)) : ""}
+                    ${attendee.dietary ? detailRow("Dietary", escapeHtml(attendee.dietary)) : ""}
+                    ${attendee.accessibility ? detailRow("Accessibility", escapeHtml(attendee.accessibility)) : ""}
                     ${detailRow("Member", attendee.isMember ? `Yes · ${escapeHtml(attendee.memberId ?? "")}` : "No")}
                     ${detailRow("Ticket code", mono(attendee.ticketCode))}
                   </table>

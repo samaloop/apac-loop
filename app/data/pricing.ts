@@ -54,9 +54,9 @@ export const pricingTiers: PricingTier[] = [
   },
 ];
 
-// Group Pass: 3 to 6 people on one order. Larger groups contact the team.
+// Group Pass: exactly 3 people on one order. Larger groups contact the team.
 export const GROUP_MIN_SIZE = 3;
-export const GROUP_MAX_SIZE = 6;
+export const GROUP_MAX_SIZE = 3;
 
 // What every pass includes (editorial master).
 export const ticketInclusions = [

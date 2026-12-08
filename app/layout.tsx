@@ -15,8 +15,9 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "APAC Coaching Conference 2027 | Inspiring People · Transforming Systems · Shaping Society",
-  description: "Inspiring People · Transforming Systems · Shaping Society",
+  title: "APAC Coaching Conference Bali 2027 | The Next Frontier",
+  description:
+    "Join coaches, leaders and changemakers at Bintang Bali Resort, 22–23 September 2027, for two days of onsite learning, connection and cultural celebration.",
 };
 
 export default function RootLayout({

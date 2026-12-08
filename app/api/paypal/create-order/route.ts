@@ -20,7 +20,12 @@ export async function POST(request: Request) {
     method?: string;
     tickets?: RegistrationFields[];
     promoCode?: string;
+    acceptedTerms?: boolean;
   };
+
+  if (body.acceptedTerms !== true) {
+    return Response.json({ error: "Please accept the Registration Terms & Conditions to continue." }, { status: 400 });
+  }
 
   const ticketsError = validateTickets(body.tickets);
   if (ticketsError) {

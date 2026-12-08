@@ -3,8 +3,8 @@ import { event } from "../data/event";
 import SectionHeading from "../components/SectionHeading";
 
 export const metadata: Metadata = {
-  title: "Pricing | APAC Coaching Conference 2027",
-  description: "Ticket pricing for APAC Coaching Conference 2027 — announced soon.",
+  title: "Pricing | APAC Coaching Conference Bali 2027",
+  description: "Ticket pricing for APAC Coaching Conference Bali 2027 — announced soon.",
 };
 
 export default function PricingPage() {

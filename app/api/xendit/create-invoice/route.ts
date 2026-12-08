@@ -15,6 +15,8 @@ type CreateInvoiceRequestBody = {
   method?: string;
   tickets?: RegistrationFields[];
   promoCode?: string;
+  // Registration Terms & Conditions ticked at checkout.
+  acceptedTerms?: boolean;
   // The SGD→IDR rate the buyer saw on the form; must match the current rate.
   idrRate?: number;
 };
@@ -39,6 +41,10 @@ export async function POST(request: Request) {
   }
 
   const body = (await request.json()) as CreateInvoiceRequestBody;
+
+  if (body.acceptedTerms !== true) {
+    return Response.json({ error: "Please accept the Registration Terms & Conditions to continue." }, { status: 400 });
+  }
 
   const ticketsError = validateTickets(body.tickets);
   if (ticketsError) {
@@ -96,7 +102,7 @@ export async function POST(request: Request) {
       payerEmail: buyer.email!.trim(),
       description: `${event.name} registration (${tickets.length} ticket${tickets.length > 1 ? "s" : ""})`,
       successRedirectUrl: `${siteUrl}/register/success`,
-      failureRedirectUrl: `${siteUrl}/register`,
+      failureRedirectUrl: `${siteUrl}/register?payment=failed`,
       paymentMethods: XENDIT_METHOD_CODES[method.id],
     });
   } catch (error) {
@@ -143,6 +149,11 @@ export async function POST(request: Request) {
       phone: ticket.phone!.trim(),
       country: ticket.country!.trim(),
       company: ticket.company!.trim(),
+      emergency_contact_name: ticket.emergencyContactName!.trim(),
+      emergency_contact_phone: ticket.emergencyContactPhone!.trim(),
+      job_title: ticket.jobTitle?.trim() || null,
+      dietary_requirements: ticket.dietary?.trim() || null,
+      accessibility_requirements: ticket.accessibility?.trim() || null,
       ticket_type: ticket.ticketType!.trim(),
       is_member: Boolean(ticket.isMember),
       // The verified APAC member ID, never the one typed in the browser.

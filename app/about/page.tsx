@@ -5,7 +5,7 @@ import PageHero from "../components/PageHero";
 import RegisterLink from "@/app/components/RegisterLink";
 
 export const metadata: Metadata = {
-  title: "About | APAC Coaching Conference 2027",
+  title: "About | APAC Coaching Conference Bali 2027",
   description:
     "The community, collaborators and purpose behind APAC Coaching Conference Bali 2027.",
 };
@@ -13,12 +13,14 @@ export const metadata: Metadata = {
 const organizations = [
   {
     eyebrow: "About APAC",
+    website: { href: "https://apacoaches.org/", label: "Visit apacoaches.org" },
     logo: { src: "/images/logo_apac.webp", alt: "Asia Pacific Alliance of Coaches", width: 310, height: 174 },
     lead: "The Asia Pacific Alliance of Coaches (APAC) brings together coaches and professionals across the region to foster connection, shared learning and dialogue about the evolving role of coaching.",
     body: "Its biennial conference creates a space to explore new possibilities and strengthen the impact of coaching across people, organisations and society.",
   },
   {
     eyebrow: "About Loop Institute of Coaching",
+    website: { href: "https://www.loop-indonesia.com/", label: "Visit loop-indonesia.com" },
     logo: { src: "/images/design/logo-loop-new.webp", alt: "Loop Institute of Coaching", width: 316, height: 108 },
     lead: "The First ICF-Based Coaching Institution in Indonesia",
     body: "Loop Institute of Coaching is the official strategic local partner of Asia Pacific Coaching Conference Bali 2027. As an Indonesian coaching education institution, Loop supports the development of professional coaches and coaching capabilities in organisations. Together with APAC, Loop is committed to creating a welcoming, meaningful international learning experience in Bali.",
@@ -50,11 +52,21 @@ export default function AboutPage() {
           >
             <div className="flex flex-col gap-6">
               <p className="text-base font-bold uppercase sm:text-xl">{org.eyebrow}</p>
-              <Image src={org.logo.src} alt={org.logo.alt} width={org.logo.width} height={org.logo.height} className="h-auto w-56 sm:w-72" />
+              <a href={org.website.href} target="_blank" rel="noopener noreferrer" className="w-fit transition-opacity hover:opacity-75">
+                <Image src={org.logo.src} alt={org.logo.alt} width={org.logo.width} height={org.logo.height} className="h-auto w-56 sm:w-72" />
+              </a>
             </div>
             <div className="flex flex-col gap-4 text-lg leading-8">
               <p className="font-bold">{org.lead}</p>
               <p>{org.body}</p>
+              <a
+                href={org.website.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-arrow mt-2 flex w-fit items-center gap-2 border-b-2 border-(--brand-ink) pb-1 text-base font-bold"
+              >
+                {org.website.label} <span aria-hidden>↗</span>
+              </a>
             </div>
           </div>
         ))}

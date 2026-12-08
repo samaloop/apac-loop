@@ -22,8 +22,8 @@ async function loadMemberVerification(): Promise<MemberVerification | null> {
 }
 
 export const metadata: Metadata = {
-  title: "Register | APAC Coaching Conference 2027",
-  description: "Register for APAC Coaching Conference 2027.",
+  title: "Register | APAC Coaching Conference Bali 2027",
+  description: "Register for APAC Coaching Conference Bali 2027.",
 };
 
 export default async function RegisterPage() {
@@ -42,8 +42,8 @@ export default async function RegisterPage() {
         highlight="the frontier."
         description={
           registrationOpen
-            ? "Choose your ticket, add participant details and complete payment to receive your ticket by email."
-            : "Registration for APAC Coaching Conference 2027 is not open yet. Please check back soon."
+            ? "Two days. One destination. An immersive in-person experience. Choose your ticket and secure your place in Bali."
+            : "Registration for APAC Coaching Conference Bali 2027 is not open yet. Please check back soon."
         }
       />
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 pt-12 pb-20">

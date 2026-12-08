@@ -9,6 +9,12 @@ export type RegistrationFields = {
   ticketType?: string;
   isMember?: boolean;
   memberId?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  // Optional extras.
+  jobTitle?: string;
+  dietary?: string;
+  accessibility?: string;
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -26,6 +32,11 @@ const MAX_LENGTHS = {
   country: 80,
   company: 160,
   memberId: 60,
+  emergencyContactName: 120,
+  emergencyContactPhone: 40,
+  jobTitle: 120,
+  dietary: 300,
+  accessibility: 300,
 } as const;
 
 // `anyTier` skips the "on sale today" check: used at PayPal capture, where the
@@ -40,8 +51,18 @@ export function validateRegistrationFields(fields: RegistrationFields, anyTier =
   if (phone.length > MAX_LENGTHS.phone) return `Phone must be ${MAX_LENGTHS.phone} characters or fewer`;
   if (!country?.trim()) return "Country is required";
   if (country.length > MAX_LENGTHS.country) return `Country must be ${MAX_LENGTHS.country} characters or fewer`;
-  if (!company?.trim()) return "Company is required";
-  if (company.length > MAX_LENGTHS.company) return `Company must be ${MAX_LENGTHS.company} characters or fewer`;
+  if (!company?.trim()) return "Organisation is required";
+  if (company.length > MAX_LENGTHS.company) return `Organisation must be ${MAX_LENGTHS.company} characters or fewer`;
+  const { emergencyContactName, emergencyContactPhone } = fields;
+  if (!emergencyContactName?.trim()) return "Emergency contact name is required";
+  if (emergencyContactName.length > MAX_LENGTHS.emergencyContactName) return `Emergency contact name must be ${MAX_LENGTHS.emergencyContactName} characters or fewer`;
+  if (!emergencyContactPhone || emergencyContactPhone.replace(/\D/g, "").length < 7) return "Emergency contact phone is required";
+  if (emergencyContactPhone.length > MAX_LENGTHS.emergencyContactPhone) return `Emergency contact phone must be ${MAX_LENGTHS.emergencyContactPhone} characters or fewer`;
+  for (const key of ["jobTitle", "dietary", "accessibility"] as const) {
+    const value = fields[key];
+    if (value !== undefined && typeof value !== "string") return "Invalid optional details";
+    if (value && value.length > MAX_LENGTHS[key]) return `Optional details must be ${MAX_LENGTHS[key]} characters or fewer`;
+  }
   // Only the tier on sale today can be bought (no ended Early Bird prices).
   if (!ticketType?.trim() || (anyTier ? !getPricingTier(ticketType) : ticketType !== currentTier().id)) {
     return "This ticket period has changed. Please reload the page and try again.";

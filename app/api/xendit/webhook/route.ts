@@ -102,7 +102,7 @@ export async function POST(request: Request) {
 
   const { data: tickets, error: ticketsError } = await supabase
     .from("tickets")
-    .select("ticket_code, email, full_name, phone, country, company, is_member, member_id")
+    .select("ticket_code, email, full_name, phone, country, company, emergency_contact_name, emergency_contact_phone, job_title, dietary_requirements, accessibility_requirements, is_member, member_id")
     .eq("order_id", order.id);
 
   if (ticketsError || !tickets) {
@@ -140,6 +140,11 @@ export async function POST(request: Request) {
       phone: ticket.phone,
       country: ticket.country,
       company: ticket.company,
+      emergencyContactName: ticket.emergency_contact_name,
+      emergencyContactPhone: ticket.emergency_contact_phone,
+      jobTitle: ticket.job_title,
+      dietary: ticket.dietary_requirements,
+      accessibility: ticket.accessibility_requirements,
       ticketCode: ticket.ticket_code,
       isMember: ticket.is_member,
       memberId: ticket.member_id,

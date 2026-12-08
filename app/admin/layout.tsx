@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Admin | APAC Coaching Conference 2027",
+  title: "Admin | APAC Coaching Conference Bali 2027",
   robots: { index: false, follow: false },
 };
 
