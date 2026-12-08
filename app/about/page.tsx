@@ -2,39 +2,34 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import PageHero from "../components/PageHero";
+import RegisterLink from "@/app/components/RegisterLink";
 
 export const metadata: Metadata = {
   title: "About | APAC Coaching Conference 2027",
   description:
-    "The community, collaborators and purpose behind APAC Coaching Conference 2027.",
+    "The community, collaborators and purpose behind APAC Coaching Conference Bali 2027.",
 };
 
 const organizations = [
   {
     eyebrow: "About APAC",
     logo: { src: "/images/logo_apac.webp", alt: "Asia Pacific Alliance of Coaches", width: 310, height: 174 },
-    lead: "The Asia Pacific Alliance of Coaches brings the region’s coaching community together.",
-    body: "This conference is presented as a space for professional connection, shared learning and dialogue about coaching’s evolving role across Asia Pacific. Additional organizational profile information will be published after confirmation by APAC.",
+    lead: "The Asia Pacific Alliance of Coaches (APAC) brings together coaches and professionals across the region to foster connection, shared learning and dialogue about the evolving role of coaching.",
+    body: "Its biennial conference creates a space to explore new possibilities and strengthen the impact of coaching across people, organisations and society.",
   },
   {
-    eyebrow: "About LOOP",
+    eyebrow: "About Loop Institute of Coaching",
     logo: { src: "/images/design/logo-loop-new.webp", alt: "Loop Institute of Coaching", width: 316, height: 108 },
     lead: "The First ICF-Based Coaching Institution in Indonesia",
-    body: "Loop Institute of Coaching is the official local partner of APAC Coaching Conference 2027 in Bali. More about Loop’s role in the conference will be published soon.",
+    body: "Loop Institute of Coaching is the official strategic local partner of Asia Pacific Coaching Conference Bali 2027. As an Indonesian coaching education institution, Loop supports the development of professional coaches and coaching capabilities in organisations. Together with APAC, Loop is committed to creating a welcoming, meaningful international learning experience in Bali.",
   },
 ];
 
 // The three pillars (people, systems, society), in the conference copy.
 const lenses = [
-  { title: "For people", body: "Inspire people to unlock their potential and lead with purpose." },
-  {
-    title: "For systems",
-    body: "Transform systems to create more conscious, sustainable and human-centred organisations.",
-  },
-  {
-    title: "For society",
-    body: "Shape society by contributing to a more inclusive, connected and empowered future.",
-  },
+  { title: "For people", body: "Inspire individuals to unlock their potential and lead with purpose." },
+  { title: "For systems", body: "Transform organisations through conscious leadership, learning and collaboration." },
+  { title: "For society", body: "Shape a more inclusive, connected and empowered future." },
 ];
 
 export default function AboutPage() {
@@ -44,7 +39,7 @@ export default function AboutPage() {
         eyebrow="About the conference"
         title="Coaching beyond"
         highlight="boundaries."
-        description="Meet the community, collaborators and purpose behind APAC Coaching Conference 2027."
+        description="Meet the community, collaborators and purpose behind APAC Coaching Conference Bali 2027."
       />
 
       <section className="mx-auto flex w-full max-w-6xl flex-col px-6 py-16">
@@ -69,22 +64,29 @@ export default function AboutPage() {
         <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 py-24 md:grid-cols-2">
           <div className="flex flex-col justify-between gap-10">
             <div className="flex flex-col gap-6">
-              <p className="text-4xl leading-tight tracking-[-0.05em] sm:text-6xl">
-                Two days to explore the next frontier of coaching.
-              </p>
+              <h2 className="text-4xl leading-tight tracking-[-0.05em] sm:text-6xl">
+                Why <em className="font-bold text-(--brand-coral)">The Next Frontier?</em>
+              </h2>
               <p className="text-lg leading-8">
-                As our world continues to evolve, coaching has an increasingly important role to
-                play in shaping individuals, organisations and communities. This conference is a
-                collective invitation to rethink possibilities, challenge conventional thinking and
-                expand the impact of coaching in a rapidly changing world.
+                In a rapidly changing world, the questions facing leaders, coaches and communities are
+                becoming more complex. The Next Frontier invites us to move beyond familiar approaches,
+                embrace uncertainty and explore how human-centred practices can create lasting impact.
               </p>
             </div>
-            <Link
-              href="/agenda"
-              className="btn-yellow flex h-16 w-fit items-center rounded-full bg-(--brand-yellow) px-10 text-lg font-bold uppercase sm:h-24 sm:px-14 sm:text-2xl"
-            >
-              Explore the agenda
-            </Link>
+            <div className="flex flex-wrap gap-4">
+              <Link
+                href="/agenda"
+                className="btn-yellow flex h-16 w-fit items-center rounded-full bg-(--brand-yellow) px-10 text-lg font-bold uppercase"
+              >
+                Explore the agenda
+              </Link>
+              <RegisterLink
+                href="/register"
+                className="btn-outline flex h-16 w-fit items-center rounded-full border-2 border-(--brand-ink) px-10 text-lg font-bold uppercase"
+              >
+                Register now
+              </RegisterLink>
+            </div>
           </div>
           <ul className="flex flex-col">
             {lenses.map((lens) => (
@@ -94,6 +96,15 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section className="bg-(--brand-blue) text-white">
+        <div className="mx-auto w-full max-w-6xl px-6 py-16 text-center">
+          <p className="text-2xl font-bold uppercase tracking-tight sm:text-4xl">
+            One region. One coaching community.{" "}
+            <em className="font-bold text-(--brand-yellow)">One shared future.</em>
+          </p>
         </div>
       </section>
     </div>

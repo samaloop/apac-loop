@@ -26,6 +26,18 @@ export type Order = {
   promo_code: string | null;
   discount_amount: string;
   created_at: string;
+  // Provider-reported payment details (supabase/migrations/*_orders_payment_details.sql).
+  provider_external_id: string | null;
+  provider_payment_id: string | null;
+  paid_at: string | null;
+  paid_amount: string | null;
+  payment_method: string | null;
+  payment_channel: string | null;
+  provider_fee: string | null;
+  provider_tax: string | null;
+  net_amount: string | null;
+  settlement_status: string | null;
+  amount_mismatch: boolean;
 };
 
 export type PromoCode = {

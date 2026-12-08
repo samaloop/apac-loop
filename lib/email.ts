@@ -2,7 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import QRCode from "qrcode";
 import { event, helpWhatsAppUrl } from "@/app/data/event";
-import { venue } from "@/app/data/venue";
+import { travelPartner, venue } from "@/app/data/venue";
 
 function getResendClient() {
   const apiKey = process.env.RESEND_API_KEY;
@@ -165,6 +165,7 @@ export function buildTicketEmailHtml({ name, ticketCode }: { name: string; ticke
         </tr>
         <tr>
           <td class="px" align="center" style="padding:20px 40px 32px 40px;">
+            <p style="margin:0 0 6px 0; font-size:14px; line-height:1.6; color:${C.text};">Planning your stay? Hotels, tours and airport transfers are arranged by our travel partner, <a href="${travelPartner.url}" style="color:${C.blue}; font-weight:700; text-decoration:underline;">${escapeHtml(travelPartner.name)}</a>.</p>
             <p style="margin:0; font-size:14px; line-height:1.6; color:${C.text};">Questions? <a href="${helpWhatsAppUrl}" style="color:${C.blue}; font-weight:700; text-decoration:underline;">Chat with us on WhatsApp</a></p>
           </td>
         </tr>${footerRows()}`;

@@ -1,67 +1,208 @@
-export type Speaker = {
-  id: string;
-  name: string;
-  role: string;
-  company: string;
-  bio: string;
-  initials: string;
-  color: string;
+// Confirmed speakers. "main" speakers sit in the large top row of the home
+// page's lineup; "featured" ones in the smaller grid below it. Speakers with a
+// `profile` get their own page at /speakers/<slug>, and their card links to it.
+//
+// Bio text is the speaker's approved copy, used word for word unless a
+// comment on the speaker says it was shortened.
+
+export type SpeakerTier = "main" | "featured";
+
+export type SpeakerProfile = {
+  // Credentials line under the name, e.g. "ICF Master Certified Coach".
+  headline: string;
+  // One short line for the hero, taken from the approved bio.
+  intro: string;
+  bio: string[];
+  // Quick facts shown as tiles; only facts stated in the bio.
+  facts: { value: string; label: string }[];
+  // Areas of practice named in the bio.
+  focus: string[];
+  // The personal side, when the bio mentions it.
+  beyond?: string;
+  photo: { src: string; width: number; height: number };
+  // Slugs of speakers this one works with (shown as a link on the page).
+  related?: string[];
+  // External links the speaker gave us (opened in a new tab).
+  links?: { label: string; href: string }[];
 };
 
-const avatarPalette = ["#1f4d46", "#c75b39", "#d9a441", "#4c7a5e", "#2b6cb0", "#8b5cf6"];
+export type Speaker = {
+  slug: string;
+  name: string;
+  // What the page calls them ("About Brian"); defaults to the first word of
+  // the name, so set it when the name starts with a title such as "Dr".
+  firstName?: string;
+  // Short role for the home page card.
+  role: string;
+  tier: SpeakerTier;
+  // Head-and-shoulders crop for the home page card.
+  cardPhoto: string;
+  profile?: SpeakerProfile;
+};
 
-const rawSpeakers: Omit<Speaker, "color">[] = [
+export const speakers: Speaker[] = [
   {
-    id: "speaker-1",
-    name: "Speaker 1",
-    role: "Keynote Speaker",
-    company: "Coaching Organization",
-    bio: "With over a decade of experience guiding leaders through organizational change, Speaker 1 blends evidence-based coaching methods with real-world business acumen to help teams navigate uncertainty and grow.",
-    initials: "S1",
+    slug: "brian-underhill",
+    name: "Dr Brian Underhill",
+    firstName: "Brian",
+    role: "Founder and CEO of CoachSource",
+    tier: "main",
+    cardPhoto: "/images/design/speaker-brian-underhill-headshot.webp",
+    // Bio shortened from his full version, as requested.
+    profile: {
+      headline: "Ph.D. · PCC",
+      intro: "Founder and CEO of CoachSource, the world's largest executive coaching provider.",
+      bio: [
+        "Brian O. Underhill, Ph.D., PCC, is a globally recognized authority on the strategy, design and implementation of enterprise-wide executive coaching initiatives. He is the Founder and CEO of CoachSource, the world's largest executive coaching provider, with a network of more than 1,100 coaches in over 100 countries. Earlier in his career, Brian led executive coaching operations for Marshall Goldsmith.",
+        "His practice focuses on creating meaningful, measurable and sustainable improvements in leadership effectiveness and behavior. A pioneer of mini-surveys as a practical measurement tool, he has helped organizations assess, track and reinforce leadership behavior change over time.",
+        "Brian is the author of Executive Coaching for Results (Berrett-Koehler, 2007) and co-editor of Mastering Executive Coaching (Routledge, 2019) and Coach Me! Your Personal Board of Directors (Wiley, 2022). He has spoken at The Conference Board, the ICF, the EMCC and coaching events worldwide, and was named to the Thinkers50 Coaches50 in 2024 and 2026.",
+      ],
+      facts: [
+        { value: "1,100+", label: "coaches in the CoachSource network" },
+        { value: "100+", label: "countries reached by CoachSource" },
+        { value: "Coaches50", label: "Thinkers50, named in 2024 and 2026" },
+      ],
+      focus: [
+        "Enterprise-wide executive coaching",
+        "Coaching program design",
+        "Measuring leadership behavior change",
+        "Mini-surveys",
+      ],
+      beyond:
+        "Based in Silicon Valley, California, Brian enjoys cycling, racquetball, playing music as a worship musician, and spending quality time with his wife, Julie.",
+      photo: { src: "/images/speakers/brian-underhill.webp", width: 200, height: 200 },
+    },
   },
   {
-    id: "speaker-2",
-    name: "Speaker 2",
-    role: "Keynote Speaker",
-    company: "Coaching Organization",
-    bio: "A sought-after voice in executive coaching, Speaker 2 has worked with senior leaders across Asia Pacific to build resilient, high-performing cultures rooted in trust and accountability.",
-    initials: "S2",
+    slug: "jean-francois-cousin",
+    name: "Jean-François Cousin",
+    role: "Former ICF Global Board Chair",
+    tier: "main",
+    cardPhoto: "/images/design/speaker-jean-francois-cousin.webp",
+    profile: {
+      headline: "Master Certified Coach · Former ICF Global Board Chair",
+      intro: "Coaches executives and leadership teams around the world, particularly in Asia-Pacific, where he is based.",
+      bio: [
+        "A Master Certified Coach with well over 20,000 hours of coaching experience, Jean-François Cousin coaches executives and leadership teams around the world, particularly in Asia-Pacific, where he is based. A recognized expert in global leadership development, he was previously an executive in Europe and Asia for a multinational company.",
+        "Jean-François questions what coaching stands for and what it could become. Convinced that coaching can transform systems and shape society for the better, he has championed that vision at conferences on five continents, challenging audiences of professionals and coaches to think differently and equipping them to act differently.",
+        "Jean-François co-organized the 2017 APAC Conference in Bangkok and served as the Global Board Chair of the International Coaching Federation in 2019.",
+      ],
+      facts: [
+        { value: "20,000+", label: "hours of coaching experience" },
+        { value: "ICF", label: "Global Board Chair of the International Coaching Federation, 2019" },
+        { value: "5", label: "continents where he has spoken at conferences" },
+      ],
+      focus: [
+        "Executive coaching",
+        "Leadership team coaching",
+        "Global leadership development",
+        "The future of coaching",
+      ],
+      photo: { src: "/images/design/speaker-jean-francois-cousin.webp", width: 1024, height: 1024 },
+      links: [{ label: "Watch Jean-François in action", href: "https://www.greatness.coach/speaking/" }],
+    },
   },
   {
-    id: "speaker-3",
-    name: "Speaker 3",
-    role: "Panel Speaker",
-    company: "Coaching Organization",
-    bio: "Speaker 3 specializes in cross-cultural coaching practices, helping organizations bridge communication gaps and build inclusive leadership pipelines across diverse teams.",
-    initials: "S3",
+    slug: "fernando-hettiyadura",
+    name: "Fernando Hettiyadura",
+    role: "Trauma-Informed Coaching Pioneer",
+    tier: "featured",
+    cardPhoto: "/images/design/speaker-fernando-hettiyadura-headshot.webp",
+    profile: {
+      headline: "Registered Eclectic Psychotherapist · ICF Master Certified Coach",
+      intro: "Founder of Ignite Global 360 and co-founder of Ignite Relationships Studio in Bangkok.",
+      bio: [
+        "Fernando Hettiyadura is an ICF Master Certified Coach and a registered eclectic psychotherapist, specializes in relational trauma and psychedelic integration, with 20 years of experience working with individuals, leaders and organizations. He is the founder of Ignite Global 360 and co-founded Ignite Relationships Studio in Bangkok with his sister, Lux.",
+        "Fernando holds an MSc in Counselling Psychology and postgraduate qualifications in Clinical Psychology and Ayurveda Psychology. He is currently pursuing a PhD in Psychology.",
+        "His contributions to professional coaching include research into and development of the Comprehensive Trauma-Informed Coaching Competencies (CTICC). He also pioneered the ICF-accredited Trauma-Informed Psychedelic Integration Advanced Practitioner Qualification for professional coaches. As Program Director at Ignite Global 360, Fernando supports coaches from their first professional qualification through to mastery, providing coach education, mentoring and supervision.",
+      ],
+      facts: [
+        { value: "20", label: "years working with individuals, leaders and organizations" },
+        { value: "MCC", label: "ICF Master Certified Coach" },
+        { value: "Bangkok", label: "Originally from Sri Lanka, now based in Thailand" },
+      ],
+      focus: [
+        "Relational trauma",
+        "Psychedelic integration",
+        "Trauma-informed coaching (CTICC)",
+        "Coach education",
+        "Mentoring and supervision",
+      ],
+      beyond:
+        "Originally from Sri Lanka and now based in Bangkok, Thailand, Fernando explores reflective presence through two personal practices close to him: Vipassana meditation and salsa dancing.",
+      photo: { src: "/images/speakers/fernando-hettiyadura.webp", width: 1023, height: 1279 },
+      related: ["lux-hettiyadura"],
+    },
   },
   {
-    id: "speaker-4",
-    name: "Speaker 4",
-    role: "Panel Speaker",
-    company: "Coaching Organization",
-    bio: "Drawing on a background in psychology and organizational development, Speaker 4 explores how coaching can drive sustainable behavioral change at both the individual and systemic level.",
-    initials: "S4",
+    slug: "lux-hettiyadura",
+    name: "Lux Hettiyadura",
+    role: "Creator of the CADP Coaching Specialization",
+    tier: "featured",
+    cardPhoto: "/images/design/speaker-lux-hettiyadura-headshot.webp",
+    profile: {
+      headline: "Family Development and Relationship Specialist · ICF Professional Certified Coach",
+      intro: "Co-founder of Ignite Relationships Studio in Bangkok, Thailand.",
+      bio: [
+        "Lux Hettiyadura is a family and relationship specialist and an ICF Professional Certified Coach with over 15 years of experience in parenting, education, relationships and family well-being. She works with individuals, families, educators and organizations and is the co-founder of Ignite Relationships Studio in Bangkok, Thailand, alongside her brother, Fernando.",
+        "Lux holds a BA in Early Childhood Education and is currently pursuing a master’s degree in Counselling Psychology and further training includes Montessori education, Ayurvedic Psychology, children’s mental health, polyvagal-informed practice and trauma-informed yoga therapy.",
+        "At Ignite Global 360, Lux created and continues to direct the ICF-accredited coaching specialization in Child and Adolescent Development and Parenting (CADP). Through education and mentoring, she helps aspiring CADP practitioners advance their professional practice.",
+      ],
+      facts: [
+        { value: "15+", label: "years in parenting, education, relationships and family well-being" },
+        { value: "PCC", label: "ICF Professional Certified Coach" },
+        { value: "Bangkok", label: "Co-founder of Ignite Relationships Studio" },
+      ],
+      focus: [
+        "Parenting",
+        "Family well-being",
+        "Relationships",
+        "Child and adolescent development (CADP)",
+        "Polyvagal-informed practice",
+      ],
+      beyond: "In her personal life, Lux values the sense of unity in yoga and the connection through Latin dance.",
+      photo: { src: "/images/speakers/lux-hettiyadura.webp", width: 1023, height: 1020 },
+      related: ["fernando-hettiyadura"],
+    },
   },
   {
-    id: "speaker-5",
-    name: "Speaker 5",
-    role: "Workshop Facilitator",
-    company: "Coaching Organization",
-    bio: "Speaker 5 designs hands-on coaching workshops that turn theory into practice, equipping participants with practical tools they can apply the moment they leave the room.",
-    initials: "S5",
-  },
-  {
-    id: "speaker-6",
-    name: "Speaker 6",
-    role: "Workshop Facilitator",
-    company: "Coaching Organization",
-    bio: "A certified coach and trainer, Speaker 6 focuses on building coaching capability within organizations, helping managers become better everyday coaches to their teams.",
-    initials: "S6",
+    slug: "tensei-yoshida",
+    name: "Tensei Yoshida",
+    role: "Founder, Mindfulness-based Coach Camp",
+    tier: "featured",
+    cardPhoto: "/images/design/speaker-tensei-yoshida-headshot.webp",
+    profile: {
+      headline: "MCC · EIA SP",
+      intro: "Founder of the Mindfulness-based Coach Camp (MBCC) and CEO of MBCC LLC.",
+      bio: [
+        "Tensei Yoshida, MCC, EIA SP, is the founder of the Mindfulness-based Coach Camp (MBCC) and CEO of MBCC LLC. He also serves as a lecturer at BBT Graduate School and co-leads the Climate Coaching Alliance Japan.",
+        "He specializes in coaching for leaders and entrepreneurs, as well as in organizational communication. He holds a BA in Sociology and Social Psychology from Kansai University and is the author of more than 30 books, including several bestsellers.",
+      ],
+      facts: [
+        { value: "30+", label: "books written, including several bestsellers" },
+        { value: "MCC", label: "Master Certified Coach" },
+        { value: "MBCC", label: "Founder of the Mindfulness-based Coach Camp" },
+      ],
+      focus: [
+        "Coaching leaders and entrepreneurs",
+        "Organizational communication",
+        "Mindfulness-based coaching",
+        "Climate coaching",
+      ],
+      photo: { src: "/images/speakers/tensei-yoshida.webp", width: 240, height: 240 },
+    },
   },
 ];
 
-export const speakers: Speaker[] = rawSpeakers.map((speaker, index) => ({
-  ...speaker,
-  color: avatarPalette[index % avatarPalette.length],
-}));
+export function getSpeaker(slug: string): Speaker | undefined {
+  return speakers.find((speaker) => speaker.slug === slug);
+}
+
+export const mainSpeakers = speakers.filter((speaker) => speaker.tier === "main");
+export const featuredSpeakers = speakers.filter((speaker) => speaker.tier === "featured");
+export const speakersWithProfiles = speakers.filter((speaker) => speaker.profile);
+
+// Link target for a card, or null when the speaker has no page yet.
+export function speakerHref(speaker: Speaker): string | null {
+  return speaker.profile ? `/speakers/${speaker.slug}` : null;
+}

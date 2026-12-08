@@ -13,15 +13,16 @@ import {
   type PaymentMethod,
 } from "@/app/data/fees";
 import {
-  getPricingTier,
-  tierPriceFor,
-  DEFAULT_TIER_ID,
+  currentTier,
+  orderSubtotalSGD,
+  ticketPriceFor,
+  GROUP_MIN_SIZE,
+  GROUP_MAX_SIZE,
   sgdToIDR,
   formatSGD,
 } from "@/app/data/pricing";
 import { helpWhatsAppUrl } from "@/app/data/event";
 import { promoDiscount, describePromo, type AppliedPromo } from "@/app/data/promo";
-import { MAX_TICKETS_PER_ORDER } from "@/lib/validation";
 import { countries, DEFAULT_DIAL_COUNTRY } from "@/app/data/countries";
 
 type Attendee = {
@@ -50,7 +51,8 @@ const TICKET_OPTIONS: { kind: TicketKind; name: string; audience: string }[] = [
 
 const STEPS = ["Choose ticket", "Your details", "Review & payment"];
 
-const MIN_GROUP_SIZE = 2;
+const MIN_GROUP_SIZE = GROUP_MIN_SIZE;
+const MAX_GROUP_SIZE = GROUP_MAX_SIZE;
 
 function emptyAttendee(): Attendee {
   return {
@@ -131,15 +133,11 @@ function toPayload(
   }));
 }
 
-// Ticket prices come from the current pricing tier, using the Member price
-// for an APAC Member ticket (allowed by the server only with a confirmed APAC
-// membership, see lib/apac.ts). Prices are in SGD
-// (the base currency); each provider's charge is converted from it below.
+// Same pricing as the server (app/data/pricing.ts): member price with a
+// confirmed APAC membership, Group Pass rate for 3+ people, in SGD; each
+// provider's charge is converted from it below.
 function basePriceSGDFor(tickets: TicketPayload[]): number {
-  return tickets.reduce((sum, ticket) => {
-    const tier = getPricingTier(ticket.ticketType);
-    return tier ? sum + tierPriceFor(tier, ticket.isMember) : sum;
-  }, 0);
+  return orderSubtotalSGD(tickets);
 }
 
 // Convert an SGD amount into what the method actually charges: IDR for Xendit,
@@ -305,8 +303,9 @@ export default function RegistrationForm({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const tierId = getPricingTier(searchParams.get("tier") ?? "")?.id ?? DEFAULT_TIER_ID;
-  const tier = getPricingTier(tierId)!;
+  // Always the tier on sale today; the server only accepts that one.
+  const tier = currentTier();
+  const tierId = tier.id;
   const memberMessage = MEMBER_MESSAGES[searchParams.get("member") ?? ""] ?? null;
   const memberVerified = memberVerification !== null;
 
@@ -382,7 +381,7 @@ export default function RegistrationForm({
   }
 
   function setGroupSize(size: number) {
-    const clamped = Math.min(MAX_TICKETS_PER_ORDER, Math.max(MIN_GROUP_SIZE, size));
+    const clamped = Math.min(MAX_GROUP_SIZE, Math.max(MIN_GROUP_SIZE, size));
     setAttendees((current) =>
       clamped > current.length
         ? [...current, ...Array.from({ length: clamped - current.length }, emptyAttendee)]
@@ -488,8 +487,9 @@ export default function RegistrationForm({
     }
   }
 
+  // Per-person price shown on each ticket option.
   const priceSGDFor = (option: TicketKind) =>
-    option === "member" ? tier.memberPrice : tier.nonMemberPrice;
+    ticketPriceFor(tier, option === "member", option === "group" ? MIN_GROUP_SIZE : 1);
   const selectedOption = TICKET_OPTIONS.find((option) => option.kind === kind)!;
 
   return (
@@ -509,7 +509,7 @@ export default function RegistrationForm({
             </h2>
             <p className="text-base sm:text-lg">
               {step === 0
-                ? `${tier.name} pricing. Final inclusions are awaiting organizer confirmation.`
+                ? `${tier.name} pricing. All prices include applicable Indonesian taxes and the APAC Cultural Dinner.`
                 : step === 1
                   ? "Fields marked with an asterisk are required."
                   : "Check your order, then choose how to pay."}
@@ -555,7 +555,7 @@ export default function RegistrationForm({
                   <div>
                     <p className="text-lg font-bold">Number of people</p>
                     <p className="text-sm">
-                      {MIN_GROUP_SIZE} to {MAX_TICKETS_PER_ORDER} per order
+                      {MIN_GROUP_SIZE} to {MAX_GROUP_SIZE} per order
                     </p>
                   </div>
                   <div className="flex items-center gap-4">
@@ -572,7 +572,7 @@ export default function RegistrationForm({
                     <button
                       type="button"
                       onClick={() => setGroupSize(attendees.length + 1)}
-                      disabled={attendees.length >= MAX_TICKETS_PER_ORDER}
+                      disabled={attendees.length >= MAX_GROUP_SIZE}
                       className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-(--brand-blue) text-xl font-bold transition-colors enabled:hover:bg-(--brand-blue) enabled:hover:text-white disabled:opacity-40"
                       aria-label="Add a person"
                     >

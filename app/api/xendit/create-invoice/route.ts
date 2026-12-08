@@ -3,7 +3,7 @@ import { registrationOpen } from "@/app/data/registration";
 import { getSupabaseServerClient } from "@/lib/supabase";
 import { validateTickets, type RegistrationFields } from "@/lib/validation";
 import { getPaymentMethod, type PaymentMethodId } from "@/app/data/fees";
-import { getPricingTier, tierPriceFor, sgdToIDR } from "@/app/data/pricing";
+import { orderSubtotalSGD, sgdToIDR } from "@/app/data/pricing";
 import { promoDiscount, type AppliedPromo } from "@/app/data/promo";
 import { validatePromoCode } from "@/lib/promo";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -67,10 +67,7 @@ export async function POST(request: Request) {
   // Ticket type is validated (against pricingTiers) by validateTickets above.
   // Member orders were checked against a confirmed APAC membership above; the
   // SGD tier total is converted to IDR with the daily ECB rate (lib/fx.ts).
-  const basePriceSGD = tickets.reduce((sum, ticket) => {
-    const tier = getPricingTier(ticket.ticketType);
-    return tier ? sum + tierPriceFor(tier, Boolean(ticket.isMember)) : sum;
-  }, 0);
+  const basePriceSGD = orderSubtotalSGD(tickets);
 
   let promo: AppliedPromo | null = null;
   if (body.promoCode?.trim()) {
@@ -90,10 +87,11 @@ export async function POST(request: Request) {
   const discountIDR = sgdToIDR(discountSGD, rate);
   const total = sgdToIDR(basePriceSGD - discountSGD, rate);
 
+  const externalId = `reg-${crypto.randomUUID()}`;
   let invoice;
   try {
     invoice = await createInvoice({
-      externalId: `reg-${crypto.randomUUID()}`,
+      externalId,
       amount: total,
       payerEmail: buyer.email!.trim(),
       description: `${event.name} registration (${tickets.length} ticket${tickets.length > 1 ? "s" : ""})`,
@@ -126,6 +124,8 @@ export async function POST(request: Request) {
       discount_amount: discountIDR,
       fx_rate: rate,
       apac_verification_id: verification?.id ?? null,
+      // Our reference as Xendit shows it on the transaction.
+      provider_external_id: externalId,
     })
     .select("id")
     .single();

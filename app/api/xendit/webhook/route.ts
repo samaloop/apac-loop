@@ -3,6 +3,7 @@ import { getSupabaseServerClient } from "@/lib/supabase";
 import { sendTicketEmail, sendAdminNotification } from "@/lib/email";
 import { redeemPromoCode } from "@/lib/promo";
 import { consumeVerification } from "@/lib/apac";
+import { syncXenditOrder } from "@/lib/payments";
 
 type XenditInvoiceWebhookBody = {
   id: string;
@@ -82,7 +83,7 @@ export async function POST(request: Request) {
     .update({ payment_status: "paid" })
     .eq("payment_reference", body.id)
     .eq("payment_status", "pending")
-    .select("id, amount, currency, quantity, promo_code, apac_verification_id")
+    .select("id, amount, currency, quantity, promo_code, apac_verification_id, payment_reference")
     .single();
 
   if (updateError || !order) {
@@ -144,6 +145,11 @@ export async function POST(request: Request) {
       memberId: ticket.member_id,
     })),
   });
+
+  // Record paid time, amount, channel and fees as Xendit reports them (read
+  // back from Xendit's API). Best-effort, after the tickets have gone out;
+  // fees still pending at Xendit are filled later by /api/admin/payments/sync.
+  await syncXenditOrder(order);
 
   return Response.json({ ok: true });
 }

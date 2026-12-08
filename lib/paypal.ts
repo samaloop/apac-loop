@@ -82,15 +82,31 @@ export type CaptureResult = {
   amount: string | null;
   currency: string | null;
   customId: string | null;
+  // For reconciliation with the PayPal dashboard.
+  captureId: string | null;
+  captureStatus: string | null;
+  capturedAt: string | null;
+  fee: string | null;
+  net: string | null;
 };
+
+type PayPalMoney = { value?: string; currency_code?: string };
 
 type PayPalCaptureResponse = {
   status: string;
   purchase_units?: {
     payments?: {
       captures?: {
-        amount?: { value?: string; currency_code?: string };
+        id?: string;
+        status?: string;
+        create_time?: string;
+        amount?: PayPalMoney;
         custom_id?: string;
+        seller_receivable_breakdown?: {
+          gross_amount?: PayPalMoney;
+          paypal_fee?: PayPalMoney;
+          net_amount?: PayPalMoney;
+        };
       }[];
     };
   }[];
@@ -120,5 +136,10 @@ export async function captureOrder(orderId: string): Promise<CaptureResult> {
     amount: capture?.amount?.value ?? null,
     currency: capture?.amount?.currency_code ?? null,
     customId: capture?.custom_id ?? null,
+    captureId: capture?.id ?? null,
+    captureStatus: capture?.status ?? null,
+    capturedAt: capture?.create_time ?? null,
+    fee: capture?.seller_receivable_breakdown?.paypal_fee?.value ?? null,
+    net: capture?.seller_receivable_breakdown?.net_amount?.value ?? null,
   };
 }

@@ -1,6 +1,6 @@
 export const event = {
   name: "The Next Frontier",
-  tagline: "APAC Coaching Conference 2027",
+  tagline: "Asia Pacific Coaching Conference Bali 2027",
   organizer: "Asia Pacific Alliance of Coaches",
   date: "22–23 September 2027",
   // Opening time in Bali (WITA, UTC+8): the homepage countdown runs to this.

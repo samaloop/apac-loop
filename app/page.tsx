@@ -5,24 +5,63 @@ import { pillars } from "./data/pillars";
 import { venue } from "./data/venue";
 import Countdown from "./components/Countdown";
 import RegisterLink from "@/app/components/RegisterLink";
+import { featuredSpeakers, mainSpeakers, speakerHref, type Speaker } from "./data/speakers";
+import {
+  formatSGD,
+  GROUP_MAX_SIZE,
+  GROUP_MIN_SIZE,
+  pricingTiers,
+  ticketInclusions,
+  tierDateRange,
+  tierStatus,
+  type TierStatus,
+} from "./data/pricing";
 
-// Speakers confirmed so far (from the design).
-const confirmedSpeakers = [
-  {
-    name: "Dr Brian Underhill",
-    role: "Founder and CEO of CoachSource",
-    photo: "/images/design/speaker-brian-underhill.webp",
-  },
-  {
-    name: "Jean-François Cousin",
-    role: "Master Certified Coach",
-    photo: "/images/design/speaker-jean-francois-cousin.webp",
-  },
-];
+// A speaker card in the lineup. Speakers with a profile page link to it and
+// lift, zoom and show "View profile" on hover / keyboard focus.
+function SpeakerTile({ speaker, size }: { speaker: Speaker; size: "lg" | "sm" }) {
+  const href = speakerHref(speaker);
+  const lg = size === "lg";
+  const body = (
+    <>
+      <div className="relative aspect-[4/5] overflow-hidden bg-slate-200">
+        <Image
+          src={speaker.cardPhoto}
+          alt={speaker.name}
+          fill
+          sizes={lg ? "160px" : "128px"}
+          className="object-cover object-top transition-transform duration-500 ease-out motion-safe:group-hover:scale-110 motion-safe:group-focus-visible:scale-110"
+        />
+        {href && (
+          <span className="absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-center gap-1 bg-(--brand-yellow) py-1.5 text-[10px] font-bold uppercase tracking-wider text-(--brand-ink) transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0 sm:text-[11px]">
+            View profile <span aria-hidden>→</span>
+          </span>
+        )}
+      </div>
+      <div className={`flex flex-col items-center justify-center text-center ${lg ? "h-16 px-2" : "h-14 px-1.5"}`}>
+        <p className={`font-bold leading-tight text-(--brand-coral) ${lg ? "text-xs" : "text-[11px]"}`}>{speaker.name}</p>
+        <p className={`leading-tight text-(--brand-text) ${lg ? "text-[11px]" : "text-[10px]"}`}>{speaker.role}</p>
+      </div>
+    </>
+  );
+  const frame = `flex flex-col overflow-hidden bg-white ${lg ? "w-36 sm:w-40" : "w-28 sm:w-32"}`;
+
+  if (!href) return <div className={frame}>{body}</div>;
+  return (
+    <Link
+      href={href}
+      aria-label={`${speaker.name}, ${speaker.role}: view profile`}
+      className={`${frame} group outline-none ring-(--brand-yellow) transition duration-300 ease-out hover:shadow-[0_18px_40px_-12px_rgb(0_0_0_/_0.6)] hover:ring-4 focus-visible:ring-4 motion-safe:hover:-translate-y-2 motion-safe:focus-visible:-translate-y-2`}
+    >
+      {body}
+    </Link>
+  );
+}
 
 type MysteryColor = "yellow" | "coral" | "teal" | "lilac";
 
 const mysteryFirstRow = ["teal", "lilac"] as const;
+
 const mysteryGrid = [
   "yellow", "coral", "teal", "lilac", "yellow", "teal",
   "coral", "yellow", "teal", "lilac", "coral", "lilac",
@@ -34,53 +73,61 @@ const days = [
   {
     label: "Day 1",
     date: "22 September",
-    title: "Gather · Expand · Connect",
-    body: "Opening experiences, featured voices and facilitated connection.",
+    title: "Gather. Expand. Connect.",
+    body: "Inspiring keynotes, interactive breakout sessions, thematic conversations and an evening of cross-cultural celebration.",
   },
   {
     label: "Day 2",
     date: "23 September",
-    title: "Explore · Integrate · Act",
-    body: "Practical exploration, collective sense-making and a forward-looking close.",
+    title: "Explore. Integrate. Act.",
+    body: "Fresh perspectives, practical exploration and collective reflection to turn insights into meaningful action.",
   },
 ];
 
-const ticketInclusions = [
-  "Two-day conference access",
-  "Learning and connection experiences",
-  "Event materials",
+const whyAttend = [
+  "Explore fresh perspectives on coaching and leadership.",
+  "Discover practical approaches to people and organisational development.",
+  "Learn through experiential sessions and meaningful conversations.",
+  "Connect with an international community of practitioners and leaders.",
 ];
 
-const tickets = [
-  { name: "APAC Member", audience: "For current APAC members", featured: false },
-  { name: "General Admission", audience: "For coaches, leaders and changemakers", featured: true },
-  { name: "Group Pass", audience: "For teams learning together", featured: false },
-];
+// The ticket table highlights the tier on sale today, so rebuild the page
+// hourly to move the highlight when a sale period ends.
+export const revalidate = 3600;
 
+const tierStatusLabel: Record<TierStatus, string> = {
+  ended: "Ended",
+  "on-sale": "On sale now",
+  next: "Opening soon",
+  upcoming: "Coming up",
+};
+
+// A short selection from the editorial master's Help & FAQ (section 08).
 const faqs = [
   {
-    question: "Who is the conference for?",
+    question: "Who should attend the conference?",
     answer:
-      "Experienced coaches, emerging practitioners, coaching educators and organisational leaders from across the Asia-Pacific region and beyond.",
+      "The conference welcomes professional and aspiring coaches, executives, business leaders, HR and L&D professionals, educators, consultants and anyone passionate about human development, leadership and transformation.",
   },
   {
-    question: "Where in Bali will it take place?",
+    question: "Where will the conference take place?",
     answer:
-      "Venue details and recommended accommodation will be shared as soon as they are confirmed.",
+      "The conference will be held at Bintang Bali Resort, South Kuta, Bali, Indonesia, on 22–23 September 2027.",
   },
   {
-    question: "What is included with registration?",
+    question: "What is the official language of the conference?",
     answer:
-      "Two-day conference access, learning and connection experiences, and event materials.",
+      "English is the official language of the conference. All keynote presentations, breakout sessions, facilitated discussions and learning content will be delivered in English.",
   },
   {
-    question: "Will there be virtual access?",
-    answer: "Details on virtual access will be announced with the full program.",
+    question: "Will the conference be available online or in a hybrid format?",
+    answer:
+      "No. The conference is exclusively an in-person experience, with all sessions conducted onsite at Bintang Bali Resort.",
   },
   {
-    question: "How can my organization become a partner?",
+    question: "Is the Cultural Dinner included in my conference ticket?",
     answer:
-      "Contact the conference team to learn about sponsorship and partnership packages.",
+      "Yes! The APAC Cultural Dinner is included in all conference ticket categories at no additional cost.",
   },
 ];
 
@@ -114,7 +161,7 @@ function MysteryCard({ color, size = "sm" }: { color: MysteryColor; size?: "sm" 
           ?
         </span>
       </div>
-      <div className={size === "lg" ? "h-16" : "h-12"} aria-hidden />
+      <div className={size === "lg" ? "h-16" : "h-14"} aria-hidden />
       <span className="sr-only">Speaker to be announced</span>
     </div>
   );
@@ -164,7 +211,7 @@ export default function Home() {
             width={384}
             height={352}
             priority
-            className="pointer-events-none absolute bottom-0 left-0 h-auto w-28 sm:w-40 md:w-48 lg:w-56"
+            className="pointer-events-none absolute bottom-0 left-0 h-auto w-40 sm:w-48 md:w-56 lg:w-64 xl:w-96"
           />
         </div>
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pt-20 pb-16 sm:pt-24 sm:pb-20">
@@ -200,17 +247,35 @@ export default function Home() {
                 <path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11Z" />
                 <circle cx="12" cy="10" r="2.5" />
               </svg>
-              {event.location}
+              {venue.name}, {event.location}
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-6 pt-8 pl-28 sm:pl-44 md:pl-14">
+          <p className="max-w-2xl text-lg font-semibold sm:pl-14 sm:text-xl">
+            Where Coaching Meets Leadership and Human Transformation.
+          </p>
+          <div className="flex flex-wrap gap-3 sm:pl-14">
+            <RegisterLink
+              href="/register"
+              className="btn-yellow-on-dark flex h-12 items-center rounded-full bg-(--brand-yellow) px-8 text-sm font-bold uppercase text-(--brand-ink)"
+            >
+              Register now
+            </RegisterLink>
+            <Link
+              href="/agenda"
+              className="flex h-12 items-center rounded-full border-2 border-white px-8 text-sm font-bold uppercase text-white transition-colors hover:bg-white hover:text-(--brand-ink)"
+            >
+              Explore the agenda
+            </Link>
+          </div>
+          {/* Extra space above this row keeps the tagline and date clear of the dancer's raised hand. */}
+          <div className="flex flex-wrap items-center gap-6 pt-8 pl-28 sm:pt-20 sm:pl-48 md:pt-24 md:pl-56 lg:pt-32 lg:pl-64 xl:pl-14">
             <a href="https://apacoaches.org/" target="_blank" rel="noopener noreferrer" className="flex flex-col text-xs transition-colors hover:text-(--brand-yellow)">
               <span className="text-white/80">Presented by</span>
-              <span className="font-bold">{event.organizer}</span>
+              <span className="font-bold">{event.organizer} (APAC)</span>
             </a>
             <span className="h-8 w-px bg-white/50" aria-hidden />
             <a href="https://www.loop-indonesia.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-xs transition-opacity hover:opacity-75">
-              <span className="text-white/80">Official Local Partner</span>
+              <span className="text-white/80">In Strategic Partnership With</span>
               <Image src="/images/Logo-loop.webp" alt="Loop Institute of Coaching" width={200} height={68} className="h-8 w-auto" />
             </a>
           </div>
@@ -234,18 +299,15 @@ export default function Home() {
           <div className="flex flex-col gap-3">
             <Eyebrow className="text-(--brand-gold)">More than a conference</Eyebrow>
             <h2 className="text-4xl font-bold leading-[1.1] tracking-tight text-(--brand-ink) sm:text-5xl">
-              Where coaching meets{" "}
-              <em className="font-bold text-(--brand-gold)">collective possibility.</em>
+              The future of leadership is <em className="font-bold text-(--brand-gold)">human.</em>
             </h2>
           </div>
           <div className="flex flex-col gap-4 md:pt-6">
-            <p className="font-semibold leading-7 text-(--brand-ink)">
-              The future of coaching is unfolding, and the next frontier begins with us.
-            </p>
             <p className="leading-7">
-              Join the Asia Pacific Alliance of Coaches (APAC) in Bali for a gathering of coaching
-              professionals, thought leaders, practitioners and change-makers from across the
-              Asia-Pacific region and beyond.
+              Join coaches, leaders, people development professionals and changemakers from Asia
+              Pacific and beyond for two days of discovery, dialogue and meaningful connection.
+              Together, we will explore how coaching can unlock human potential, transform
+              organisations and contribute to a better society.
             </p>
             <Link
               href="/about"
@@ -260,7 +322,8 @@ export default function Home() {
 
       {/* Speakers */}
       <section
-        className="bg-(--brand-blue) text-white"
+        id="speakers"
+        className="scroll-mt-20 bg-(--brand-blue) text-white"
         style={{ backgroundImage: rings("18% 20%", 64, 0.08) }}
       >
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-12 px-6 py-24">
@@ -271,22 +334,15 @@ export default function Home() {
               <span className="text-(--brand-coral)">lineup</span>
             </h2>
             <p className="leading-7 text-white/90">
-              Leading thinkers and practitioners from across the region. The full lineup will be
-              announced soon.
+              Discover leading thinkers and practitioners who are expanding the possibilities of
+              coaching, leadership and human development. Our speaker lineup will be announced
+              progressively.
             </p>
           </div>
 
           <div className="flex flex-wrap justify-center gap-6 sm:gap-10">
-            {confirmedSpeakers.map((speaker) => (
-              <div key={speaker.name} className="flex w-36 flex-col overflow-hidden bg-white sm:w-40">
-                <div className="relative aspect-[4/5] bg-slate-200">
-                  <Image src={speaker.photo} alt={speaker.name} fill sizes="160px" className="object-cover object-top" />
-                </div>
-                <div className="flex h-16 flex-col items-center justify-center px-2 text-center">
-                  <p className="text-xs font-bold text-(--brand-coral)">{speaker.name}</p>
-                  <p className="text-[11px] leading-tight text-(--brand-text)">{speaker.role}</p>
-                </div>
-              </div>
+            {mainSpeakers.map((speaker) => (
+              <SpeakerTile key={speaker.slug} speaker={speaker} size="lg" />
             ))}
             {mysteryFirstRow.map((color, i) => (
               <MysteryCard key={`first-${i}`} color={color} size="lg" />
@@ -294,7 +350,10 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-3 gap-4 sm:grid-cols-6 sm:gap-8">
-            {mysteryGrid.map((color, i) => (
+            {featuredSpeakers.map((speaker) => (
+              <SpeakerTile key={speaker.slug} speaker={speaker} size="sm" />
+            ))}
+            {mysteryGrid.slice(featuredSpeakers.length).map((color, i) => (
               <MysteryCard key={i} color={color} />
             ))}
           </div>
@@ -322,6 +381,33 @@ export default function Home() {
               </div>
             ))}
           </div>
+
+          {/* Who should attend / why attend */}
+          <div className="grid gap-6 pt-6 md:grid-cols-2">
+            <div className="flex flex-col gap-4 border-2 border-(--brand-ink) bg-white p-7">
+              <h3 className="text-2xl font-bold text-(--brand-ink)">Who should attend?</h3>
+              <p className="leading-7">
+                Professional and aspiring coaches, executives, business leaders, HR and L&amp;D
+                professionals, educators, consultants and organisational development practitioners.
+              </p>
+              <p className="w-fit bg-(--brand-tint) px-3 py-1.5 text-sm font-bold text-(--brand-ink)">
+                No coaching credential is required.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4 border-2 border-(--brand-ink) bg-white p-7">
+              <h3 className="text-2xl font-bold text-(--brand-ink)">Why attend?</h3>
+              <ul className="flex flex-col gap-3">
+                {whyAttend.map((reason) => (
+                  <li key={reason} className="flex items-start gap-3 leading-6">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="mt-1 h-4 w-4 shrink-0 text-(--brand-coral)" aria-hidden>
+                      <path d="m4 12 5 5L20 6" />
+                    </svg>
+                    {reason}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -329,11 +415,10 @@ export default function Home() {
       <section className="bg-white">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-24">
           <div className="flex flex-col gap-3">
-            <Eyebrow className="text-(--brand-ink)">Two days of discovery</Eyebrow>
             <h2 className="text-4xl font-bold leading-[1.1] tracking-tight text-(--brand-ink) sm:text-5xl">
-              Your festival of
+              Two days of
               <br />
-              <em className="font-bold text-(--brand-coral)">learning.</em>
+              <em className="font-bold text-(--brand-coral)">discovery.</em>
             </h2>
           </div>
           <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
@@ -369,7 +454,37 @@ export default function Home() {
                   </span>
                 </Link>
               ))}
+              <Link
+                href="/agenda"
+                className="link-arrow mt-6 flex w-fit items-center gap-2 border-b-2 border-(--brand-ink) pb-1 text-sm font-bold text-(--brand-ink)"
+              >
+                Explore the agenda
+                <span aria-hidden>→</span>
+              </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* APAC Cultural Dinner */}
+      <section className="bg-(--brand-coral) text-(--brand-ink)" style={{ backgroundImage: rings("92% 50%", 40, 0.18) }}>
+        <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-20 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-center">
+          <div className="flex flex-col gap-3">
+            <Eyebrow className="text-(--brand-ink)">APAC Cultural Dinner · 22 September</Eyebrow>
+            <h2 className="text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
+              Many Cultures. One Community.{" "}
+              <em className="font-bold text-white">A Shared Celebration.</em>
+            </h2>
+          </div>
+          <div className="flex flex-col gap-4">
+            <p className="text-lg leading-8">
+              Celebrate Indonesian hospitality and the diversity of our international community.
+              Delegates from participating countries will be invited to share elements of their
+              cultural heritage.
+            </p>
+            <p className="w-fit bg-(--brand-ink) px-4 py-2 text-sm font-bold uppercase tracking-wide text-white">
+              Included in every conference ticket
+            </p>
           </div>
         </div>
       </section>
@@ -383,12 +498,17 @@ export default function Home() {
               Meet in a place where <span className="text-(--brand-teal)">connection</span> comes
               naturally.
             </h2>
+            <p className="max-w-3xl pt-2 text-lg leading-8 text-white/90">
+              Experience two inspiring days of learning and meaningful connections at {venue.name},
+              surrounded by lush tropical gardens, a beautiful beachfront, breathtaking sunsets and the
+              warmth of Balinese hospitality.
+            </p>
           </div>
           <div className="grid h-[32rem] grid-cols-2 grid-rows-2 gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
-            <Photo src="/images/design/bali-1.webp" alt="Lake temple in Bali at sunset" className="row-span-2" />
-            <Photo src="/images/design/bali-2.webp" alt="Temple and flowers by a Bali lake" />
-            <Photo src="/images/design/bali-4.webp" alt="Bali temple gate at sunset" className="hidden md:block md:row-span-2" />
-            <Photo src="/images/design/bali-3.webp" alt="Resort in Bali" />
+            <Photo src="/images/design/venue-garden-pond.webp" alt="Lily pond in the resort's tropical gardens" className="row-span-2" />
+            <Photo src="/images/design/venue-pool.webp" alt="Resort pool with a Balinese pavilion and palm trees" />
+            <Photo src="/images/design/venue-beach-dining.webp" alt="Beachfront dining deck at sunset" className="hidden md:block md:row-span-2" />
+            <Photo src="/images/design/venue-beach.webp" alt="Beach loungers and umbrellas by the sea" />
           </div>
           <div className="flex flex-col gap-6 border-2 border-white/80 p-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
@@ -396,23 +516,27 @@ export default function Home() {
                 <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" />
               </svg>
               <p className="text-lg font-bold leading-tight">
-                Conference Venue
+                {venue.name}
                 <br />
-                {event.location}
+                <span className="font-normal text-white/90">{venue.address}</span>
               </p>
             </div>
-            <p className="max-w-xs text-sm text-white/90">
-              Venue details and recommended accommodation will be shared as soon as they are
-              confirmed.
-            </p>
-            <a
-              href={venue.mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-white flex h-12 items-center justify-center rounded-md bg-white px-8 text-sm font-bold text-(--brand-ink)"
-            >
-              View Location
-            </a>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/venue"
+                className="btn-white flex h-12 items-center justify-center rounded-md bg-white px-8 text-sm font-bold text-(--brand-ink)"
+              >
+                Plan your stay
+              </Link>
+              <a
+                href={venue.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-12 items-center justify-center rounded-md border-2 border-white px-8 text-sm font-bold text-white transition-colors hover:bg-white hover:text-(--brand-ink)"
+              >
+                View location
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -425,55 +549,106 @@ export default function Home() {
             <h2 className="text-4xl font-bold tracking-tight text-(--brand-ink) sm:text-5xl">
               Choose your <em className="font-bold text-(--brand-coral)">ticket.</em>
             </h2>
+            <p className="max-w-3xl pt-2 text-lg leading-8 text-(--brand-ink)">
+              <strong>Register early. Enjoy greater savings.</strong> Take advantage of our exclusive
+              Super Early Bird and Early Bird rates. Choose an APAC Member, Non-Member or Group Pass and
+              secure your place at The Next Frontier.
+            </p>
           </div>
-          <div className="grid items-center gap-8 md:grid-cols-3">
-            {tickets.map((ticket) => (
-              <div
-                key={ticket.name}
-                className={`relative flex flex-col items-center gap-6 border-2 px-6 py-10 text-center ${
-                  ticket.featured
-                    ? "border-(--brand-blue) bg-(--brand-blue) text-white shadow-[10px_10px_0_var(--brand-coral)] md:py-14"
-                    : "border-(--brand-ink) bg-white text-(--brand-ink)"
-                }`}
-              >
-                {ticket.featured && (
-                  <span className="absolute -top-4 left-1/2 -translate-x-1/2 bg-(--brand-teal) px-3 py-1 text-xs font-bold text-(--brand-ink) sm:left-auto sm:right-6 sm:translate-x-0">
-                    Most Popular
-                  </span>
-                )}
-                <div>
-                  <h3 className="text-2xl font-bold tracking-tight">{ticket.name}</h3>
-                  <p className={`mt-1 text-xs ${ticket.featured ? "text-white/80" : "text-(--brand-text)"}`}>
-                    {ticket.audience}
-                  </p>
+          {/* Rate table: one row per sale period, the current one highlighted. */}
+          <div className="border-2 border-(--brand-ink) bg-white text-(--brand-ink) shadow-[10px_10px_0_var(--brand-blue)]">
+            <div className="hidden grid-cols-[1.6fr_1fr_1fr_1fr] gap-6 bg-(--brand-blue) px-8 py-5 text-sm font-bold uppercase tracking-[0.08em] text-white md:grid">
+              <span>Ticket period</span>
+              <span>APAC Member</span>
+              <span>Non-Member</span>
+              <span>
+                Group Pass
+                <span className="block text-[11px] font-medium normal-case tracking-normal text-white/80">
+                  per person, {GROUP_MIN_SIZE}–{GROUP_MAX_SIZE} people
+                </span>
+              </span>
+            </div>
+            {pricingTiers.map((tier) => {
+              const status = tierStatus(tier);
+              const current = status === "on-sale" || status === "next";
+              const ended = status === "ended";
+              const price = (value: number | undefined, label: string) => (
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold uppercase tracking-[0.08em] text-(--brand-text) md:hidden">{label}</span>
+                  {value ? (
+                    <span className={`text-3xl font-extrabold tracking-tight ${ended ? "line-through" : ""}`}>
+                      {formatSGD(value)}
+                    </span>
+                  ) : (
+                    <span className="text-lg font-semibold text-(--brand-text)">Non-Member rate</span>
+                  )}
                 </div>
-                <p className="text-xl font-bold">Price to be announced</p>
-                <ul className="flex flex-col gap-3 text-left text-sm">
-                  {ticketInclusions.map((item) => (
-                    <li key={item} className="flex items-center gap-3">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="h-4 w-4 shrink-0 text-(--brand-gold)" aria-hidden>
-                        <path d="m4 12 5 5L20 6" />
-                      </svg>
-                      <span className={ticket.featured ? "text-white/90" : "text-(--brand-text)"}>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <RegisterLink
-                  href="/register"
-                  className={`flex h-12 w-full max-w-56 items-center justify-center rounded-full text-sm font-bold ${
-                    ticket.featured
-                      ? "btn-yellow-on-dark bg-(--brand-yellow) text-(--brand-ink)"
-                      : "btn-outline border-2 border-(--brand-ink) text-(--brand-ink)"
-                  }`}
+              );
+              return (
+                <div
+                  key={tier.id}
+                  className={`grid grid-cols-2 gap-x-6 gap-y-5 border-t-2 border-(--brand-ink)/10 px-6 py-7 first-of-type:border-t-0 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:items-center md:px-8 ${
+                    current ? "relative bg-(--brand-tint)" : ""
+                  } ${ended ? "opacity-50" : ""}`}
                 >
-                  Register Interest
-                </RegisterLink>
-              </div>
-            ))}
+                  {current && <span className="absolute inset-y-0 left-0 w-1.5 bg-(--brand-coral)" aria-hidden />}
+                  <div className="col-span-2 flex flex-col gap-1 md:col-span-1">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <h3 className="text-2xl font-bold tracking-tight">{tier.name}</h3>
+                      <span
+                        className={`px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] ${
+                          current ? "bg-(--brand-teal)" : "bg-(--brand-cream) text-(--brand-text)"
+                        }`}
+                      >
+                        {tierStatusLabel[status]}
+                      </span>
+                    </div>
+                    <p className="text-xs font-bold uppercase tracking-[0.08em] text-(--brand-coral)">{tier.tagline}</p>
+                    <p className="text-sm text-(--brand-text)">{tierDateRange(tier)}</p>
+                  </div>
+                  {price(tier.memberPrice, "APAC Member")}
+                  {price(tier.nonMemberPrice, "Non-Member")}
+                  <div className="col-span-2 md:col-span-1">
+                    {price(tier.groupPricePerPerson, `Group Pass, per person (${GROUP_MIN_SIZE}–${GROUP_MAX_SIZE})`)}
+                  </div>
+                </div>
+              );
+            })}
           </div>
-          <p className="text-center text-sm text-(--brand-ink)">
-            Final inclusions and booking terms will be published with confirmed pricing.
-          </p>
+
+          {/* What every pass includes + register */}
+          <div className="grid gap-10 md:grid-cols-[1.4fr_1fr] md:items-end">
+            <div className="flex flex-col gap-4">
+              <p className="text-lg font-bold text-(--brand-ink)">Every pass includes</p>
+              <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                {ticketInclusions.map((item) => (
+                  <li key={item} className="flex items-start gap-3 text-sm text-(--brand-ink)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="mt-0.5 h-4 w-4 shrink-0 text-(--brand-coral)" aria-hidden>
+                      <path d="m4 12 5 5L20 6" />
+                    </svg>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-col gap-4 text-(--brand-ink)">
+              <p className="text-sm leading-6">
+                All prices are in Singapore Dollars (SGD) and include applicable Indonesian taxes. The APAC
+                Member rate is confirmed by logging in to your apacoaches.org account. Bringing more than{" "}
+                {GROUP_MAX_SIZE} people?{" "}
+                <a href={helpWhatsAppUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">
+                  Contact us
+                </a>
+                .
+              </p>
+              <RegisterLink
+                href="/register"
+                className="btn-outline flex h-14 w-full items-center justify-center rounded-full border-2 border-(--brand-ink) bg-(--brand-ink) text-base font-bold uppercase text-white sm:w-72"
+              >
+                Register now
+              </RegisterLink>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -483,6 +658,9 @@ export default function Home() {
           <div className="flex flex-col items-center gap-3 text-center">
             <Eyebrow className="text-(--brand-ink)">Together at the frontier</Eyebrow>
             <h2 className="text-4xl font-bold tracking-tight text-(--brand-ink) sm:text-5xl">Our partners</h2>
+            <p className="max-w-xl leading-7">
+              Meet the partners investing in the future of coaching and human-centred leadership.
+            </p>
           </div>
           <div className="grid w-full grid-cols-2 border-y border-(--brand-text)/50 sm:grid-cols-3 lg:grid-cols-6">
             {Array.from({ length: 6 }, (_, i) => (
@@ -514,6 +692,10 @@ export default function Home() {
               <br />
               <em className="font-bold text-(--brand-coral)">answered.</em>
             </h2>
+            <p className="mt-2 leading-7">
+              Find answers about tickets, travel, conference language, accessibility and the Cultural
+              Dinner.
+            </p>
             <p className="mt-6 text-sm">Can’t find what you need?</p>
             <a
               href={helpWhatsAppUrl}
@@ -544,6 +726,11 @@ export default function Home() {
       {/* Closing call to action */}
       <section className="relative overflow-hidden bg-(--brand-blue) text-white">
         <Image src="/images/design/cta-audience.webp" alt="" fill sizes="100vw" className="object-cover" />
+        {/* Dark overlay so the white and yellow text stays readable on the photo. */}
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-(--brand-night)/65 bg-[radial-gradient(ellipse_at_center,rgb(0_17_44/0.35),transparent_70%)]"
+        />
         <div className="relative mx-auto flex w-full max-w-4xl flex-col items-center gap-6 px-6 py-24 text-center">
           <p className="text-lg font-bold uppercase text-(--brand-yellow)">Bali · {event.date}</p>
           <h2 className="text-4xl font-extrabold uppercase leading-[1.05] tracking-tight sm:text-6xl">

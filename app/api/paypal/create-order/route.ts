@@ -1,7 +1,7 @@
 import { createOrder } from "@/lib/paypal";
 import { registrationOpen } from "@/app/data/registration";
 import { getPaymentMethod } from "@/app/data/fees";
-import { getPricingTier, tierPriceFor } from "@/app/data/pricing";
+import { orderSubtotalSGD } from "@/app/data/pricing";
 import { promoDiscount, type AppliedPromo } from "@/app/data/promo";
 import { validatePromoCode } from "@/lib/promo";
 import { validateTickets, type RegistrationFields } from "@/lib/validation";
@@ -41,10 +41,7 @@ export async function POST(request: Request) {
 
   // Ticket type is validated (against pricingTiers) by validateTickets above.
   // Member orders were checked against a confirmed APAC membership above.
-  const basePrice = tickets.reduce((sum, ticket) => {
-    const tier = getPricingTier(ticket.ticketType);
-    return tier ? sum + tierPriceFor(tier, Boolean(ticket.isMember)) : sum;
-  }, 0);
+  const basePrice = orderSubtotalSGD(tickets);
 
   let promo: AppliedPromo | null = null;
   if (body.promoCode?.trim()) {

@@ -1,12 +1,30 @@
 export const venue = {
-  name: "Venue to be announced",
-  address: "Bali, Indonesia",
+  name: "Bintang Bali Resort",
+  address: "South Kuta, Bali, Indonesia",
   description:
-    "Full venue details will be announced soon. The conference will take place in Bali, Indonesia.",
-  // "View Location" target from the design's prototype (Google Maps on
-  // Bintang Bali Resort, Kuta). Confirm before launch: the copy still says
-  // the venue is not announced.
+    "Experience the warmth of Bali, lush tropical gardens, a beautiful beachfront and breathtaking sunsets — an inspiring setting that invites reflection, meaningful connections and new discoveries.",
+  // Google Maps search for the venue.
   mapUrl: "https://www.google.com/maps/search/?api=1&query=Bintang+Bali+Resort+Kuta",
+};
+
+// Official travel partner. Hotels, tours and airport transfers are booked,
+// invoiced and supported by them on their own microsite (rates there are
+// still being updated), so the site links to it rather than copying prices.
+const travelPartnerSite = "https://melalibalidmc.com/loop-apac-2027/en/";
+
+export const travelPartner = {
+  name: "Melali Bali DMC",
+  url: travelPartnerSite,
+  bookingUrl: `${travelPartnerSite}booking/`,
+  hotelsUrl: `${travelPartnerSite}#hotels`,
+  toursUrl: `${travelPartnerSite}#tours`,
+  transfersUrl: `${travelPartnerSite}#transfers`,
+  // Their WhatsApp, for holiday, hotel, tour and transfer questions.
+  whatsappUrl: "https://wa.me/6281805305075",
+  hotelCount: 9,
+  tourCount: 10,
+  // Tours run the days before and after the conference.
+  tourDates: "21 and 24 September 2027",
 };
 
 export type Hotel = {

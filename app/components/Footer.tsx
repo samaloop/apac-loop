@@ -16,7 +16,7 @@ export default function Footer() {
           <div className="flex items-center gap-6">
             <Image src="/images/logo_apac.webp" alt="APAC" width={175} height={98} className="h-16 w-auto sm:h-20" />
             <p className="text-lg font-bold uppercase leading-snug sm:text-2xl">
-              Coaching Conference 2027
+              Asia Pacific Coaching Conference 2027
               <br />
               {event.location}
             </p>

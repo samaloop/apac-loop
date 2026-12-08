@@ -1,83 +1,127 @@
-export type PricingTierStatus = "past" | "active" | "upcoming";
+// Ticket pricing, from the Website Editorial Master (Registration & payment).
+// Prices are in SGD: the source of truth, shown everywhere and charged by
+// PayPal as is; the Indonesian Xendit account bills the IDR equivalent.
+// Every page and every payment route prices tickets through this file.
 
 export type PricingTier = {
   id: string;
   name: string;
-  status: PricingTierStatus;
-  statusLabel: string;
-  // Stored in SGD — the source of truth and the headline price shown to
-  // buyers (formatSGD). PayPal is charged in SGD directly; the Indonesian
-  // Xendit account can only bill IDR, so its charge is converted (sgdToIDR).
-  nonMemberPrice: number;
+  // Short line under the name, e.g. "Best value".
+  tagline: string;
+  // First and last sale day, inclusive, in Bali time (WITA, UTC+8).
+  startDate: string;
+  endDate: string;
   memberPrice: number;
-  memberDiscountPercent: number;
-  description: string;
+  nonMemberPrice: number;
+  // Group Pass price per person; unset when no group rate is offered in this
+  // period (a group then pays the non-member price, which is lower anyway).
+  groupPricePerPerson?: number;
   sku: string;
-  featured: boolean;
-  // Optional eye-catching corner sticker (e.g. "Limited Time") — leave unset
-  // for tiers that don't need one.
-  badge?: string;
 };
 
-// Dummy pricing — real tier dates/prices to be confirmed later.
 export const pricingTiers: PricingTier[] = [
   {
     id: "super-early-bird",
     name: "Super Early Bird",
-    status: "past",
-    statusLabel: "Sep 1 – Oct 31, 2026",
-    nonMemberPrice: 350,
-    memberPrice: 298,
-    memberDiscountPercent: 15,
-    description: "Our best price, for the earliest registrants.",
+    tagline: "Best value",
+    startDate: "2026-12-15",
+    endDate: "2027-01-30",
+    memberPrice: 495,
+    nonMemberPrice: 580,
     sku: "APAC-SEB-2027",
-    featured: false,
-    badge: "Limited Time",
   },
   {
     id: "early-bird",
     name: "Early Bird",
-    status: "active",
-    statusLabel: "ON SALE NOW",
-    nonMemberPrice: 425,
-    memberPrice: 360,
-    memberDiscountPercent: 15,
-    description: "Nov 1, 2026 – Jan 31, 2027. Our most popular phase.",
+    tagline: "Plan ahead and save",
+    startDate: "2027-02-01",
+    endDate: "2027-06-30",
+    memberPrice: 580,
+    nonMemberPrice: 665,
+    groupPricePerPerson: 605,
     sku: "APAC-EB-2027",
-    featured: true,
   },
   {
     id: "regular",
     name: "Regular",
-    status: "upcoming",
-    statusLabel: "STARTS FEB 1, 2027",
-    nonMemberPrice: 500,
-    memberPrice: 425,
-    memberDiscountPercent: 15,
-    description: "Valid through the day of the event.",
+    tagline: "Last chance for Bali",
+    startDate: "2027-07-01",
+    endDate: "2027-09-17",
+    memberPrice: 640,
+    nonMemberPrice: 725,
+    groupPricePerPerson: 660,
     sku: "APAC-RG-2027",
-    featured: false,
   },
 ];
 
-export const pricingFeatures = [
-  "Access to all 3 days of main sessions",
-  "Materials & goodie bag",
-  "Lunch & coffee breaks",
-  "Certificate of participation",
+// Group Pass: 3 to 6 people on one order. Larger groups contact the team.
+export const GROUP_MIN_SIZE = 3;
+export const GROUP_MAX_SIZE = 6;
+
+// What every pass includes (editorial master).
+export const ticketInclusions = [
+  "Full access to the two-day onsite conference",
+  "Keynotes and parallel breakout sessions",
+  "Experiential learning and thematic conversations",
+  "Networking opportunities",
+  "Conference Kit",
+  "Conference lunches and refreshments",
+  "APAC Cultural Dinner on 22 September 2027",
+  "Applicable Indonesian taxes",
 ];
+
+const BALI_OFFSET = "+08:00";
+const startOf = (tier: PricingTier) => Date.parse(`${tier.startDate}T00:00:00${BALI_OFFSET}`);
+const endOf = (tier: PricingTier) => Date.parse(`${tier.endDate}T23:59:59${BALI_OFFSET}`);
+
+export type TierStatus = "ended" | "on-sale" | "next" | "upcoming";
+
+// The tier being sold now: the first one that hasn't ended. Before the first
+// sale date this is still the first tier (sold once registration opens).
+export function currentTier(now: Date = new Date()): PricingTier {
+  return pricingTiers.find((tier) => endOf(tier) >= now.getTime()) ?? pricingTiers[pricingTiers.length - 1];
+}
+
+export function tierStatus(tier: PricingTier, now: Date = new Date()): TierStatus {
+  const t = now.getTime();
+  if (endOf(tier) < t) return "ended";
+  if (tier.id === currentTier(now).id) return startOf(tier) <= t ? "on-sale" : "next";
+  return "upcoming";
+}
+
+// "15 Dec 2026 – 30 Jan 2027"
+export function tierDateRange(tier: PricingTier): string {
+  const fmt = (iso: string) =>
+    new Date(`${iso}T12:00:00${BALI_OFFSET}`).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Makassar",
+    });
+  return `${fmt(tier.startDate)} – ${fmt(tier.endDate)}`;
+}
 
 export function getPricingTier(id: string): PricingTier | undefined {
   return pricingTiers.find((tier) => tier.id === id);
 }
 
-// The member price is only accepted by the payment routes when the order is
-// backed by a confirmed APAC membership (lib/apac.ts checkMemberOrder).
-export function tierPriceFor(tier: PricingTier, isMember: boolean): number {
-  return isMember ? tier.memberPrice : tier.nonMemberPrice;
+// Price per person for one ticket in an order of `orderSize` tickets.
+// Member tickets need a confirmed APAC membership (lib/apac.ts); an order of
+// GROUP_MIN_SIZE or more non-member tickets gets the Group Pass rate.
+export function ticketPriceFor(tier: PricingTier, isMember: boolean, orderSize: number): number {
+  if (isMember) return tier.memberPrice;
+  if (orderSize >= GROUP_MIN_SIZE && tier.groupPricePerPerson) return tier.groupPricePerPerson;
+  return tier.nonMemberPrice;
 }
 
-export const DEFAULT_TIER_ID = "early-bird";
+// SGD subtotal for an order, before any promo code. Used by the registration
+// form and every payment route, so what's shown is what's charged.
+export function orderSubtotalSGD(tickets: { ticketType?: string; isMember?: boolean }[]): number {
+  return tickets.reduce((sum, ticket) => {
+    const tier = getPricingTier(ticket.ticketType ?? "");
+    return tier ? sum + ticketPriceFor(tier, Boolean(ticket.isMember), tickets.length) : sum;
+  }, 0);
+}
 
 // Tier prices are stored in SGD (the source of truth and the headline price).
 // PayPal is charged in SGD directly; the Indonesian Xendit account can only
@@ -95,10 +139,3 @@ export function sgdToIDR(sgdAmount: number, rate: number): number {
 export function formatSGD(sgdAmount: number): string {
   return `S$ ${Math.round(sgdAmount).toLocaleString("en-SG")}`;
 }
-
-export const groupRate = {
-  minPeople: 3,
-  discountPercent: 10,
-  description:
-    "Register together with 3 or more people from the same organization/team and get an extra discount on top of the applicable tier price. Contact our team for group registration.",
-};

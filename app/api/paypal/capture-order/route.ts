@@ -3,7 +3,7 @@ import { getSupabaseServerClient } from "@/lib/supabase";
 import { sendTicketEmail, sendAdminNotification } from "@/lib/email";
 import { findPromoCode, redeemPromoCode, toAppliedPromo } from "@/lib/promo";
 import { validateTickets, type RegistrationFields } from "@/lib/validation";
-import { getPricingTier, tierPriceFor } from "@/app/data/pricing";
+import { orderSubtotalSGD } from "@/app/data/pricing";
 import { promoDiscount } from "@/app/data/promo";
 import { consumeVerification, getMemberVerification, verificationIdFrom } from "@/lib/apac";
 
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     return Response.json({ success: false, error: "Missing orderID" }, { status: 400 });
   }
 
-  const ticketsError = validateTickets(body.tickets);
+  const ticketsError = validateTickets(body.tickets, true);
   if (ticketsError) {
     return Response.json({ success: false, error: ticketsError }, { status: 400 });
   }
@@ -46,10 +46,7 @@ export async function POST(request: Request) {
   // payment. Looked up without re-checking validity — the payment already
   // happened at that price, this is only for the record.
   const promo = capture.customId ? await findPromoCode(capture.customId) : null;
-  const basePrice = tickets.reduce((sum, ticket) => {
-    const tier = getPricingTier(ticket.ticketType);
-    return tier ? sum + tierPriceFor(tier, Boolean(ticket.isMember)) : sum;
-  }, 0);
+  const basePrice = orderSubtotalSGD(tickets);
   // basePrice and the whole order are in SGD (PayPal's charge currency), so
   // the discount is already in the right currency.
   const discountAmount = promo ? promoDiscount(toAppliedPromo(promo), basePrice) : 0;
@@ -66,6 +63,13 @@ export async function POST(request: Request) {
   }
   const memberIdFor = (ticket: Required<RegistrationFields>) =>
     ticket.isMember ? (verification?.memberId ?? ticket.memberId.trim()) : null;
+
+  // What we priced (fixed price, no fee) vs what PayPal says it captured.
+  const expectedAmount = (basePrice - discountAmount).toFixed(2);
+  const amountMismatch = capture.amount !== null && Number(capture.amount) !== Number(expectedAmount);
+  if (amountMismatch) {
+    console.error(`PayPal order ${body.orderID}: captured ${capture.amount} but expected ${expectedAmount}`);
+  }
 
   const supabase = getSupabaseServerClient();
   const { data: order, error: orderError } = await supabase
@@ -84,6 +88,16 @@ export async function POST(request: Request) {
       payment_reference: body.orderID,
       promo_code: promo?.code ?? null,
       discount_amount: discountAmount,
+      // As PayPal reports them, for reconciliation with the PayPal dashboard.
+      provider_payment_id: capture.captureId,
+      paid_at: capture.capturedAt ?? new Date().toISOString(),
+      paid_amount: capture.amount,
+      payment_method: "paypal",
+      payment_channel: "paypal",
+      provider_fee: capture.fee,
+      net_amount: capture.net,
+      settlement_status: capture.captureStatus,
+      amount_mismatch: amountMismatch,
     })
     .select("id")
     .single();
