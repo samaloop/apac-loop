@@ -289,7 +289,7 @@ export default function Home() {
             <span className="h-8 w-px bg-white/50" aria-hidden />
             <a href="https://www.loop-indonesia.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-xs transition-opacity hover:opacity-75">
               <span className="text-white/80">In Strategic Partnership With</span>
-              <Image src="/images/Logo-loop.webp" alt="Loop Institute of Coaching" width={200} height={68} className="h-8 w-auto" />
+              <Image src="/images/Logo-loop.webp" alt="Loop Institute of Coaching" width={200} height={68} className="h-11 w-auto sm:h-12" />
             </a>
           </div>
         </div>
@@ -491,8 +491,8 @@ export default function Home() {
           <div className="flex flex-col gap-3">
             <Eyebrow className="text-(--brand-ink)">APAC Cultural Dinner · 22 September</Eyebrow>
             <h2 className="text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
-              Many Cultures. One Community.{" "}
-              <em className="font-bold text-white">A Shared Celebration.</em>
+              Many Cultures. One Community.
+              <em className="block font-bold text-white">A Shared Celebration.</em>
             </h2>
           </div>
           <div className="flex flex-col gap-4">

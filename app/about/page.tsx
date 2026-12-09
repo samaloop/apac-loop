@@ -16,14 +16,18 @@ const organizations = [
     website: { href: "https://apacoaches.org/", label: "Visit apacoaches.org" },
     logo: { src: "/images/logo_apac.webp", alt: "Asia Pacific Alliance of Coaches", width: 310, height: 174 },
     lead: "The Asia Pacific Alliance of Coaches (APAC) brings together coaches and professionals across the region to foster connection, shared learning and dialogue about the evolving role of coaching.",
-    body: "Its biennial conference creates a space to explore new possibilities and strengthen the impact of coaching across people, organisations and society.",
+    body: ["Its biennial conference creates a space to explore new possibilities and strengthen the impact of coaching across people, organisations and society."],
   },
   {
     eyebrow: "About Loop Institute of Coaching",
     website: { href: "https://www.loop-indonesia.com/", label: "Visit loop-indonesia.com" },
     logo: { src: "/images/design/logo-loop-new.webp", alt: "Loop Institute of Coaching", width: 316, height: 108 },
-    lead: "The First ICF-Based Coaching Institution in Indonesia",
-    body: "Loop Institute of Coaching is the official strategic local partner of Asia Pacific Coaching Conference Bali 2027. As an Indonesian coaching education institution, Loop supports the development of professional coaches and coaching capabilities in organisations. Together with APAC, Loop is committed to creating a welcoming, meaningful international learning experience in Bali.",
+    lead: "Pioneering Coaching Excellence in Indonesia",
+    body: [
+      "Established in 2009 by Ina Rizqie Amalia, MCC, and Kurnia Siregar, MCC, Loop Institute of Coaching is one of the pioneers in advancing professional coaching and building coaching cultures in Indonesia.",
+      "Through its ICF-accredited coaching education programmes (Level 1, Level 2 and Continuing Coach Education), executive coaching and leadership development initiatives, Loop has supported hundreds of organisations and reached more than 31,000 programme participants.",
+      "As the Official Strategic Local Partner of the Asia Pacific Coaching Conference Bali 2027, Loop shares APAC’s commitment to advancing coaching, developing people and creating meaningful impact across borders.",
+    ],
   },
 ];
 
@@ -58,7 +62,9 @@ export default function AboutPage() {
             </div>
             <div className="flex flex-col gap-4 text-lg leading-8">
               <p className="font-bold">{org.lead}</p>
-              <p>{org.body}</p>
+              {org.body.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
               <a
                 href={org.website.href}
                 target="_blank"

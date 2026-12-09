@@ -42,12 +42,15 @@ export default function Footer() {
         </div>
         <div className="flex flex-col gap-2 text-sm text-(--brand-rule) sm:flex-row sm:items-center sm:justify-between">
           <p>© 2027 {event.organizer}. Conference information is subject to confirmation.</p>
-          <p>
-            In Strategic Partnership With:{" "}
-            <a href="https://www.loop-indonesia.com/" target="_blank" rel="noopener noreferrer" className="font-bold text-white hover:text-(--brand-yellow)">
-              Loop Institute of Coaching
-            </a>
-          </p>
+          <a
+            href="https://www.loop-indonesia.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 transition-opacity hover:opacity-75"
+          >
+            <span>In Strategic Partnership With</span>
+            <Image src="/images/Logo-loop.webp" alt="Loop Institute of Coaching" width={200} height={68} className="h-10 w-auto sm:h-12" />
+          </a>
         </div>
       </div>
     </footer>
