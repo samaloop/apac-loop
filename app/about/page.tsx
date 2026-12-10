@@ -36,7 +36,7 @@ const organizations = [
 const committee: { name: string; credential?: string; role: string; photo?: string }[] = [
   { name: "Ina Rizqie Amalia", credential: "MCC", role: "Conference Co-Chair", photo: "/images/committee/ina-rizqie-amalia.webp" },
   { name: "M. Kurnia Siregar", credential: "MCC", role: "Conference Co-Chair", photo: "/images/committee/kurnia-siregar.webp" },
-  { name: "Suyin Ong", credential: "MCC", role: "APAC President", photo: "/images/committee/suyin-ong.webp" },
+  { name: "Suyin Ong", credential: "MCC", role: "APAC President", photo: "/images/committee/suyin-ong-2.webp" },
   { name: "Irene Chia", credential: "PCC", role: "APAC Past President", photo: "/images/committee/irene-chia.webp" },
   { name: "Lydia Goh", credential: "PCC", role: "Co-founder, APAC", photo: "/images/committee/lydia-goh.webp" },
 ];
