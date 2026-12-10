@@ -114,6 +114,17 @@ export function ticketPriceFor(tier: PricingTier, isMember: boolean, orderSize: 
   return tier.nonMemberPrice;
 }
 
+// Ticket category for emails and receipts, e.g. "Early Bird · Group Pass".
+export function ticketCategoryLabel(ticketType: string, isMember: boolean, orderSize: number): string {
+  const tier = getPricingTier(ticketType);
+  const kind = isMember
+    ? "APAC Member"
+    : orderSize >= GROUP_MIN_SIZE && tier?.groupPricePerPerson
+      ? "Group Pass"
+      : "Non-Member";
+  return `${tier?.name ?? ticketType} · ${kind}`;
+}
+
 // SGD subtotal for an order, before any promo code. Used by the registration
 // form and every payment route, so what's shown is what's charged.
 export function orderSubtotalSGD(tickets: { ticketType?: string; isMember?: boolean }[]): number {

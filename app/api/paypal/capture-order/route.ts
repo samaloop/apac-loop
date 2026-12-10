@@ -1,9 +1,9 @@
 import { captureOrder } from "@/lib/paypal";
 import { getSupabaseServerClient } from "@/lib/supabase";
-import { sendTicketEmail, sendAdminNotification } from "@/lib/email";
+import { sendTicketEmail, sendAdminNotification, receiptNumberFor } from "@/lib/email";
 import { findPromoCode, redeemPromoCode, toAppliedPromo } from "@/lib/promo";
 import { validateTickets, type RegistrationFields } from "@/lib/validation";
-import { orderSubtotalSGD } from "@/app/data/pricing";
+import { orderSubtotalSGD, ticketCategoryLabel } from "@/app/data/pricing";
 import { promoDiscount } from "@/app/data/promo";
 import { consumeVerification, getMemberVerification, verificationIdFrom } from "@/lib/apac";
 
@@ -141,7 +141,7 @@ export async function POST(request: Request) {
         member_id: memberIdFor(ticket),
       }))
     )
-    .select("ticket_code, email, full_name");
+    .select("ticket_code, email, full_name, ticket_type, is_member");
 
   if (ticketsInsertError || !insertedTickets) {
     console.error("Failed to save tickets", ticketsInsertError);
@@ -155,9 +155,23 @@ export async function POST(request: Request) {
     );
   }
 
+  const receipt = {
+    receiptNumber: receiptNumberFor(order.id),
+    paidAt: capture.capturedAt ?? new Date().toISOString(),
+    amount: capture.amount ?? expectedAmount,
+    currency: capture.currency ?? "SGD",
+    quantity: insertedTickets.length,
+    participants: insertedTickets.map((ticket) => ticket.full_name),
+  };
   const emailResults = await Promise.allSettled(
     insertedTickets.map((ticket) =>
-      sendTicketEmail({ to: ticket.email, name: ticket.full_name, ticketCode: ticket.ticket_code })
+      sendTicketEmail({
+        to: ticket.email,
+        name: ticket.full_name,
+        ticketCode: ticket.ticket_code,
+        category: ticketCategoryLabel(ticket.ticket_type, ticket.is_member, insertedTickets.length),
+        receipt,
+      })
     )
   );
   const emailRejections = emailResults.filter((result) => result.status === "rejected");

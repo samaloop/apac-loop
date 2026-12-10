@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { getSupabaseServerClient } from "@/lib/supabase";
-import { sendTicketEmail, sendAdminNotification } from "@/lib/email";
+import { sendTicketEmail, sendAdminNotification, receiptNumberFor } from "@/lib/email";
+import { ticketCategoryLabel } from "@/app/data/pricing";
 import { redeemPromoCode } from "@/lib/promo";
 import { consumeVerification } from "@/lib/apac";
 import { syncXenditOrder } from "@/lib/payments";
@@ -9,6 +10,7 @@ type XenditInvoiceWebhookBody = {
   id: string;
   external_id?: string;
   status: string;
+  paid_at?: string;
 };
 
 const PAID_STATUSES = new Set(["PAID", "SETTLED"]);
@@ -26,17 +28,16 @@ function isValidToken(receivedToken: string | null): boolean {
   return timingSafeEqual(expected, received);
 }
 
-// Xendit only allows one webhook URL per event type per account. This app
-// shares its Xendit account with another website that also uses Invoices,
-// so this route is the single registered URL and forwards anything that
-// isn't ours (identified by external_id prefix) to that other site's
-// original webhook handler, unchanged.
-async function forwardToOtherSite(rawBody: string, callbackToken: string) {
-  const forwardUrl = process.env.XENDIT_OTHER_WEBHOOK_URL;
-  if (!forwardUrl) {
-    console.error("Received a non-registration Xendit webhook but XENDIT_OTHER_WEBHOOK_URL is not configured");
-    return Response.json({ error: "No forward target configured" }, { status: 500 });
-  }
+// Xendit only allows one webhook URL per event type per account, and this app
+// shares its Xendit account with another website (Samaloop) that also uses
+// Invoices. Either site can be the registered URL and forward the other's
+// events:
+// - XENDIT_OTHER_WEBHOOK_URL set: this route is the registered URL and
+//   forwards anything that isn't ours (external_id prefix) to the other site.
+// - Unset: the other site is the registered URL and forwards only our events
+//   here; anything else is acknowledged and ignored. Leave it unset whenever
+//   the other site forwards to us, or a stray event would bounce between the two.
+async function forwardToOtherSite(rawBody: string, callbackToken: string, forwardUrl: string) {
 
   try {
     const response = await fetch(forwardUrl, {
@@ -65,7 +66,10 @@ export async function POST(request: Request) {
   const body = JSON.parse(rawBody) as XenditInvoiceWebhookBody;
 
   if (!body.external_id?.startsWith(OWN_EXTERNAL_ID_PREFIX)) {
-    return forwardToOtherSite(rawBody, callbackToken as string);
+    const forwardUrl = process.env.XENDIT_OTHER_WEBHOOK_URL;
+    if (forwardUrl) return forwardToOtherSite(rawBody, callbackToken as string, forwardUrl);
+    // 200 so Xendit (or the forwarding site) doesn't retry an event that isn't ours.
+    return Response.json({ ok: true, ignored: "not a registration invoice" });
   }
 
   if (!PAID_STATUSES.has(body.status)) {
@@ -102,7 +106,7 @@ export async function POST(request: Request) {
 
   const { data: tickets, error: ticketsError } = await supabase
     .from("tickets")
-    .select("ticket_code, email, full_name, phone, country, company, emergency_contact_name, emergency_contact_phone, job_title, dietary_requirements, accessibility_requirements, is_member, member_id")
+    .select("ticket_code, email, full_name, phone, country, company, emergency_contact_name, emergency_contact_phone, job_title, dietary_requirements, accessibility_requirements, is_member, member_id, ticket_type")
     .eq("order_id", order.id);
 
   if (ticketsError || !tickets) {
@@ -110,9 +114,23 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, ticketsLoadFailed: true });
   }
 
+  const receipt = {
+    receiptNumber: receiptNumberFor(order.id),
+    paidAt: body.paid_at ?? new Date().toISOString(),
+    amount: order.amount,
+    currency: order.currency,
+    quantity: tickets.length,
+    participants: tickets.map((ticket) => ticket.full_name),
+  };
   const emailResults = await Promise.allSettled(
     tickets.map((ticket) =>
-      sendTicketEmail({ to: ticket.email, name: ticket.full_name, ticketCode: ticket.ticket_code })
+      sendTicketEmail({
+        to: ticket.email,
+        name: ticket.full_name,
+        ticketCode: ticket.ticket_code,
+        category: ticketCategoryLabel(ticket.ticket_type, ticket.is_member, tickets.length),
+        receipt,
+      })
     )
   );
   const emailRejections = emailResults.filter((result) => result.status === "rejected");

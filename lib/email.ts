@@ -1,8 +1,8 @@
 import "server-only";
 import { Resend } from "resend";
 import QRCode from "qrcode";
-import { event, helpWhatsAppUrl } from "@/app/data/event";
-import { travelPartner, venue } from "@/app/data/venue";
+import { event } from "@/app/data/event";
+import { venue } from "@/app/data/venue";
 
 function getResendClient() {
   const apiKey = process.env.RESEND_API_KEY;
@@ -110,80 +110,196 @@ function footerRows() {
         </tr>`;
 }
 
-type SendTicketEmailArgs = {
+// Order-level details shown in the receipt block of every attendee's email.
+export type TicketEmailReceipt = {
+  receiptNumber: string;
+  // ISO timestamp of the payment.
+  paidAt: string;
+  amount: string | number;
+  currency: string;
+  quantity: number;
+  // Everyone on the order, so each attendee of a group sees the full group.
+  participants: string[];
+};
+
+export type TicketEmailArgs = {
   to: string;
   name: string;
   ticketCode: string;
+  // e.g. "Super Early Bird · APAC Member" (ticketCategoryLabel in app/data/pricing.ts).
+  category: string;
+  receipt: TicketEmailReceipt;
 };
 
-export function buildTicketEmailHtml({ name, ticketCode }: { name: string; ticketCode: string }) {
-  const safeName = escapeHtml(name);
-  const safeTicketCode = escapeHtml(ticketCode);
-  const label = `margin:0 0 4px 0; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:${C.coral};`;
-  const value = `margin:0; font-size:16px; line-height:1.45; font-weight:600; color:${C.blue};`;
+// Provisional receipt number from the order id, e.g. "APAC27-3F9A1C2B".
+// TODO: replace with the official format once agreed with Loop's Finance team.
+export function receiptNumberFor(orderId: string): string {
+  return `APAC27-${orderId.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+}
 
-  const body = `${heroRows("Ticket confirmed")}
+// 6127900 IDR → "IDR 6,127,900"; 595 SGD → "SGD 595.00".
+function formatMoney(amount: string | number, currency: string): string {
+  const value = Number(amount);
+  if (!Number.isFinite(value)) return `${currency} ${amount}`;
+  const decimals = currency === "IDR" ? 0 : 2;
+  return `${currency} ${value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+}
+
+// "10 December 2026", in Bali time.
+function formatPaymentDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Makassar" });
+}
+
+// Section heading: coral eyebrow over a short blue rule, as on the site.
+function sectionHeading(text: string) {
+  return `
+            <p style="margin:0 0 6px 0; font-size:13px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:${C.blue};">${escapeHtml(text)}</p>
+            <div style="width:48px; height:4px; background-color:${C.coral}; font-size:0; line-height:0;">&nbsp;</div>`;
+}
+
+// Label/value line inside a tinted box.
+function infoRow(label: string, valueHtml: string, last = false) {
+  return `
+                <tr>
+                  <td valign="top" width="40%" style="padding:9px 12px 9px 0; font-size:13px; color:${C.muted};${last ? "" : ` border-bottom:1px solid ${C.rule};`}">${escapeHtml(label)}</td>
+                  <td valign="top" style="padding:9px 0; font-size:14px; font-weight:600; color:${C.blue}; word-break:break-word;${last ? "" : ` border-bottom:1px solid ${C.rule};`}">${valueHtml}</td>
+                </tr>`;
+}
+
+export function buildTicketEmailHtml({ name, email, ticketCode, category, receipt }: Omit<TicketEmailArgs, "to"> & { email: string }) {
+  const safeName = escapeHtml(name);
+  const mono = (value: string) => `<span style="font-family:${MONO}; letter-spacing:0.5px;">${escapeHtml(value)}</span>`;
+  const p = `margin:0 0 14px 0; font-size:15px; line-height:1.7; color:${C.text};`;
+  const siteLabel = SITE_URL.replace(/^https?:\/\//, "");
+  const isGroup = receipt.participants.length > 1;
+
+  const body = `${heroRows("You're in!")}
         <tr>
-          <td class="px" style="padding:32px 40px 0 40px;">
-            <p style="margin:0; font-size:16px; line-height:1.65; color:${C.text};">Thank you for registering, <strong style="color:${C.blue};">${safeName}</strong>! You are joining us at ${escapeHtml(event.name)}, ${escapeHtml(event.date)}, ${escapeHtml(venue.name)}. Keep this confirmation for check-in: show the QR code below. Further event information will be shared before the conference.</p>
+          <td class="px" style="padding:32px 40px 8px 40px;">
+            <p style="${p}">Dear <strong style="color:${C.blue};">${safeName}</strong>,</p>
+            <p style="margin:0 0 14px 0; font-size:20px; line-height:1.35; font-weight:700; color:${C.blue};">Welcome to APAC Bali 2027 – <em style="color:${C.coral};">The Next Frontier!</em></p>
+            <p style="${p}">We are delighted to confirm that your registration and payment have been successfully received. Your place at the ${escapeHtml(event.tagline)} is now secured!</p>
+            <p style="${p}">Get ready for two inspiring days of learning, fresh perspectives, meaningful conversations and connections with coaches, leaders and professionals from across the Asia Pacific and beyond.</p>
           </td>
         </tr>
         <tr>
-          <td class="px" style="padding:24px 40px 0 40px;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${C.tint}; border-left:6px solid ${C.blue};">
+          <td class="px" style="padding:16px 40px 0 40px;">${sectionHeading("Your conference details")}
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px; background-color:${C.tint}; border-left:6px solid ${C.blue};">
               <tr>
-                <td class="stack" valign="top" width="50%" style="padding:20px 20px 20px 22px;">
-                  <p style="${label}">When</p>
-                  <p style="${value}">${escapeHtml(event.date)}</p>
-                </td>
-                <td class="stack stack-gap" valign="top" width="50%" style="padding:20px 20px 20px 0;">
-                  <p style="${label}">Where</p>
-                  <p style="${value}">${escapeHtml(venue.name)}<br /><span style="font-weight:400; color:${C.text};">${escapeHtml(venue.address)}</span></p>
+                <td style="padding:8px 20px;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                    ${infoRow("Event", escapeHtml(event.tagline))}
+                    ${infoRow("Theme", escapeHtml(event.name))}
+                    ${infoRow("Date", escapeHtml(event.date))}
+                    ${infoRow("Venue", `${escapeHtml(venue.name)}, ${escapeHtml(event.location)}`, true)}
+                  </table>
                 </td>
               </tr>
             </table>
           </td>
         </tr>
         <tr>
-          <td class="px" align="center" style="padding:32px 40px 0 40px;">
-            <p style="margin:0 0 14px 0; font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:${C.blue};">Your check-in QR code</p>
-            <table role="presentation" cellpadding="0" cellspacing="0" style="border:2px solid ${C.blue}; background-color:#ffffff;">
+          <td class="px" style="padding:36px 40px 0 40px;">${sectionHeading("Your digital conference ticket")}</td>
+        </tr>
+        <tr>
+          <td class="px" style="padding:16px 40px 0 40px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid ${C.blue};">
               <tr>
-                <td style="padding:14px;">
-                  <img src="cid:ticket-qr" width="220" height="220" alt="Ticket QR code" style="display:block; width:220px; height:220px; border:0;" />
+                <td class="stack" align="center" valign="middle" width="236" style="padding:18px; background-color:#ffffff;">
+                  <img src="cid:ticket-qr" width="200" height="200" alt="Your check-in QR code" style="display:block; width:200px; height:200px; border:0;" />
+                </td>
+                <td class="stack" valign="middle" style="padding:18px 20px; background-color:${C.cream};">
+                  <p style="margin:0 0 2px 0; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:${C.coral};">Participant</p>
+                  <p style="margin:0 0 12px 0; font-size:17px; font-weight:700; color:${C.blue};">${safeName}</p>
+                  <p style="margin:0 0 2px 0; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:${C.coral};">Registration ID</p>
+                  <p style="margin:0 0 12px 0; font-size:15px; font-weight:700; color:${C.blue}; word-break:break-all;">${mono(ticketCode)}</p>
+                  <p style="margin:0 0 2px 0; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:${C.coral};">Ticket category</p>
+                  <p style="margin:0; font-size:15px; font-weight:600; color:${C.blue};">${escapeHtml(category)}</p>
                 </td>
               </tr>
             </table>
-            <p style="margin:16px 0 0 0; font-size:12px; color:${C.muted};">Ticket code</p>
-            <p style="margin:2px 0 0 0; font-family:${MONO}; font-size:15px; font-weight:700; letter-spacing:1px; color:${C.blue}; word-break:break-all;">${safeTicketCode}</p>
+            <p style="margin:16px 0 8px 0; font-size:14px; line-height:1.65; color:${C.text};">Please present this QR code at the conference registration desk for a smooth and convenient check-in. You may show it directly from your mobile device or bring a printed copy.</p>
+            <p style="margin:0; font-size:13px; line-height:1.6; color:${C.muted};"><strong style="color:${C.coral};">Keep it safe:</strong> your QR code is unique to your registration. Please do not share it with others.</p>
           </td>
         </tr>
         <tr>
-          <td class="px btn" align="center" style="padding:28px 40px 0 40px;">
-            <a href="${SITE_URL}" style="display:inline-block; background-color:${C.yellow}; color:${C.blue}; font-family:${FONT}; font-size:15px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; text-decoration:none; padding:14px 32px; border:2px solid ${C.yellow};">View event details</a>
+          <td class="px" style="padding:36px 40px 0 40px;">${sectionHeading("Registration & payment receipt")}
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px; background-color:${C.tint}; border-left:6px solid ${C.blue};">
+              <tr>
+                <td style="padding:8px 20px;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                    ${infoRow("Receipt number", mono(receipt.receiptNumber))}
+                    ${infoRow("Registration ID", mono(ticketCode))}
+                    ${infoRow("Participant name", safeName)}
+                    ${infoRow("Email address", escapeHtml(email))}
+                    ${infoRow("Ticket category", escapeHtml(category))}
+                    ${infoRow("Quantity", `${receipt.quantity} ticket${receipt.quantity > 1 ? "s" : ""}`)}
+                    ${isGroup ? infoRow("Registered participants", receipt.participants.map(escapeHtml).join("<br />")) : ""}
+                    ${infoRow("Payment date", escapeHtml(formatPaymentDate(receipt.paidAt)))}
+                    ${infoRow("Total amount paid", `<span style="font-size:18px; font-weight:700;">${escapeHtml(formatMoney(receipt.amount, receipt.currency))}</span>`)}
+                    ${infoRow("Payment status", `<span style="display:inline-block; padding:3px 10px; background-color:${C.teal}; color:${C.night}; font-size:12px; font-weight:700; letter-spacing:1px;">PAID – CONFIRMED</span>`, true)}
+                  </table>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:12px 0 0 0; font-size:13px; color:${C.muted};">Your payment includes applicable Indonesian taxes.</p>
           </td>
         </tr>
         <tr>
-          <td class="px" align="center" style="padding:20px 40px 32px 40px;">
-            <p style="margin:0 0 6px 0; font-size:14px; line-height:1.6; color:${C.text};">Planning your stay? Hotels, tours and airport transfers are arranged by our travel partner, <a href="${travelPartner.url}" style="color:${C.blue}; font-weight:700; text-decoration:underline;">${escapeHtml(travelPartner.name)}</a>.</p>
-            <p style="margin:0; font-size:14px; line-height:1.6; color:${C.text};">Questions? <a href="${helpWhatsAppUrl}" style="color:${C.blue}; font-weight:700; text-decoration:underline;">Chat with us on WhatsApp</a></p>
+          <td class="px" style="padding:36px 40px 0 40px;">${sectionHeading("What's next?")}
+            <p style="margin:16px 0 0 0; font-size:15px; line-height:1.7; color:${C.text};">Stay tuned for exciting programme announcements, speaker highlights, accommodation information and everything you need to prepare for your Bali experience.</p>
           </td>
-        </tr>${footerRows()}`;
+        </tr>
+        <tr>
+          <td class="px" style="padding:36px 40px 0 40px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${C.coral};">
+              <tr>
+                <td class="btn" style="padding:28px 28px 30px 28px;">
+                  <p style="margin:0 0 10px 0; font-size:20px; line-height:1.3; font-weight:700; text-transform:uppercase; color:${C.night};">Great experiences are even better <em style="color:#ffffff;">when shared</em></p>
+                  <p style="margin:0 0 20px 0; font-size:14px; line-height:1.65; color:${C.night};">Invite a friend, colleague or fellow coach to join you in Bali. Together, discover new perspectives, build meaningful connections and explore the next frontier of coaching, leadership and human development.</p>
+                  <a href="${SITE_URL}/register" style="display:inline-block; background-color:${C.yellow}; color:${C.night}; font-family:${FONT}; font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; text-decoration:none; padding:14px 28px; border:2px solid ${C.night};">Invite a friend – Share the conference</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td class="px" style="padding:32px 40px 36px 40px;">
+            <p style="margin:0 0 18px 0; font-size:16px; font-weight:700; color:${C.blue};">We look forward to welcoming you to Bali!</p>
+            <p style="margin:0; font-size:15px; line-height:1.6; color:${C.text};">Warm regards,<br /><strong style="color:${C.blue};">APAC Bali 2027 Organising Committee</strong></p>
+          </td>
+        </tr>
+        <tr>
+          <td class="px" style="background-color:${C.night}; padding:24px 40px;">
+            <p style="margin:0 0 4px 0; font-size:13px; font-weight:700; color:#ffffff;">${escapeHtml(event.organizer)} (APAC)</p>
+            <p style="margin:0 0 10px 0; font-size:12px; color:#c9d3e3;">In partnership with Loop Institute of Coaching</p>
+            <p style="margin:0; font-size:12px; line-height:1.6; color:#c9d3e3;"><a href="${SITE_URL}" style="color:${C.yellow}; text-decoration:underline;">${escapeHtml(siteLabel)}</a> &nbsp;|&nbsp; <a href="mailto:${escapeHtml(event.email)}" style="color:${C.yellow}; text-decoration:underline;">${escapeHtml(event.email)}</a></p>
+          </td>
+        </tr>`;
 
   return emailDocument({
-    title: `Your ticket for ${event.name}`,
-    preheader: `You're registered for ${event.name}, ${event.date}. Your check-in QR code is inside.`,
+    title: "You're In! Registration & Payment Confirmation | APAC Bali 2027",
+    preheader: `Your place at APAC Bali 2027 is secured. Your check-in QR code and receipt are inside.`,
     body,
   });
 }
 
-export async function sendTicketEmail({ to, name, ticketCode }: SendTicketEmailArgs) {
+// First name for the subject line; the full name when the first word is an
+// initial or title ("M. Kurnia Siregar", "Dr Sandy Chen").
+function greetingName(fullName: string): string {
+  const first = fullName.trim().split(/\s+/)[0] ?? "";
+  return first.length < 3 || first.endsWith(".") ? fullName.trim() : first;
+}
+
+export async function sendTicketEmail({ to, ...details }: TicketEmailArgs) {
   const from = process.env.EMAIL_FROM;
   if (!from) {
     throw new Error("Missing EMAIL_FROM");
   }
 
-  const qrBuffer = await QRCode.toBuffer(ticketCode, { width: 440, margin: 2 });
+  const qrBuffer = await QRCode.toBuffer(details.ticketCode, { width: 400, margin: 2 });
   const resend = getResendClient();
 
   // Resend reports API failures (unverified domain, test sender, bad key) in
@@ -191,8 +307,8 @@ export async function sendTicketEmail({ to, name, ticketCode }: SendTicketEmailA
   const { error } = await resend.emails.send({
     from,
     to,
-    subject: "Your APAC Coaching Conference Bali 2027 registration",
-    html: buildTicketEmailHtml({ name, ticketCode }),
+    subject: `You're In, ${greetingName(details.name)}! Registration & Payment Confirmation | APAC Bali 2027`,
+    html: buildTicketEmailHtml({ ...details, email: to }),
     attachments: [
       {
         filename: "ticket-qr.png",
