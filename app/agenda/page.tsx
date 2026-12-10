@@ -76,7 +76,7 @@ export default function AgendaPage() {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-14">
         <div className="flex flex-col gap-2 border-l-[15px] border-(--brand-coral) bg-(--brand-blue) px-6 py-6 text-white sm:flex-row sm:items-center sm:justify-between">
           <p className="text-lg font-bold">Programme preview</p>
-          <p className="text-sm sm:text-base">Session titles, speakers and exact timings are subject to confirmation.</p>
+          <p className="text-sm sm:text-base">An exciting programme is in the making! Stay tuned for more updates as we reveal our speakers, sessions and conference experiences.</p>
         </div>
 
         {days.map((day) => (

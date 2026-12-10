@@ -583,7 +583,7 @@ export default function Home() {
               <span>
                 Group Pass
                 <span className="block text-[11px] font-medium normal-case tracking-normal text-white/80">
-                  per person, {GROUP_MIN_SIZE} people
+                  total for {GROUP_MIN_SIZE} people
                 </span>
               </span>
             </div>
@@ -591,13 +591,17 @@ export default function Home() {
               const status = tierStatus(tier);
               const current = status === "on-sale" || status === "next";
               const ended = status === "ended";
-              const price = (value: number | undefined, label: string) => (
+              // perPerson: shown under a group total, e.g. "S$ 605 / pax".
+              const price = (value: number | undefined, label: string, perPerson?: number) => (
                 <div className="flex flex-col">
                   <span className="text-xs font-semibold uppercase tracking-[0.08em] text-(--brand-text) md:hidden">{label}</span>
                   {value ? (
-                    <span className={`text-3xl font-extrabold tracking-tight ${ended ? "line-through" : ""}`}>
-                      {formatSGD(value)}
-                    </span>
+                    <>
+                      <span className={`text-3xl font-extrabold tracking-tight ${ended ? "line-through" : ""}`}>
+                        {formatSGD(value)}
+                      </span>
+                      {perPerson && <span className="text-sm font-semibold text-(--brand-text)">{formatSGD(perPerson)} / pax</span>}
+                    </>
                   ) : (
                     <span className="text-lg font-semibold text-(--brand-text)">Non-Member rate</span>
                   )}
@@ -628,7 +632,11 @@ export default function Home() {
                   {price(tier.memberPrice, "APAC Member")}
                   {price(tier.nonMemberPrice, "Non-Member")}
                   <div className="col-span-2 md:col-span-1">
-                    {price(tier.groupPricePerPerson, `Group Pass, per person (${GROUP_MIN_SIZE} people)`)}
+                    {price(
+                      tier.groupPricePerPerson && tier.groupPricePerPerson * GROUP_MIN_SIZE,
+                      `Group Pass, total for ${GROUP_MIN_SIZE} people`,
+                      tier.groupPricePerPerson,
+                    )}
                   </div>
                 </div>
               );

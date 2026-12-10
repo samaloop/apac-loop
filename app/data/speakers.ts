@@ -47,7 +47,7 @@ export const speakers: Speaker[] = [
     firstName: "Brian",
     role: "Founder and CEO of CoachSource",
     tier: "main",
-    cardPhoto: "/images/design/speaker-brian-underhill-headshot.webp",
+    cardPhoto: "/images/design/speaker-brian-underhill-headshot-2.webp",
     // Bio shortened from his full version, as requested.
     profile: {
       headline: "Ph.D. · PCC",
@@ -70,7 +70,7 @@ export const speakers: Speaker[] = [
       ],
       beyond:
         "Based in Silicon Valley, California, Brian enjoys cycling, racquetball, playing music as a worship musician, and spending quality time with his wife, Julie.",
-      photo: { src: "/images/speakers/brian-underhill.webp", width: 200, height: 200 },
+      photo: { src: "/images/speakers/brian-underhill-2.webp", width: 400, height: 400 },
     },
   },
   {
@@ -170,7 +170,7 @@ export const speakers: Speaker[] = [
     name: "Tensei Yoshida",
     role: "Founder, Mindfulness-based Coach Camp",
     tier: "featured",
-    cardPhoto: "/images/design/speaker-tensei-yoshida-headshot.webp",
+    cardPhoto: "/images/design/speaker-tensei-yoshida-headshot-2.webp",
     profile: {
       headline: "MCC · EIA SP",
       intro: "Founder of the Mindfulness-based Coach Camp (MBCC) and CEO of MBCC LLC.",
@@ -189,7 +189,39 @@ export const speakers: Speaker[] = [
         "Mindfulness-based coaching",
         "Climate coaching",
       ],
-      photo: { src: "/images/speakers/tensei-yoshida.webp", width: 240, height: 240 },
+      photo: { src: "/images/speakers/tensei-yoshida-2.webp", width: 400, height: 400 },
+    },
+  },
+  {
+    slug: "sandy-chen",
+    name: "Dr Sandy Chen",
+    firstName: "Sandy",
+    role: "Creator of Archetype Integration Coaching®",
+    tier: "featured",
+    // Temporary 400x400 photo; a better one is coming.
+    cardPhoto: "/images/design/speaker-sandy-chen-headshot.webp",
+    profile: {
+      headline: "Ph.D. · Co-founder & CPO, CrystalMind Transconsulting",
+      intro: "Executive coach, leadership transformation expert and creator of Archetype Integration Coaching®.",
+      bio: [
+        "Dr. Sandy Chen is a seasoned executive coach, leadership transformation expert, and Co-founder & CPO of CrystalMind Transconsulting.",
+        "She is the creator of Archetype Integration Coaching®, an innovative framework that integrates Jungian psychology, Eastern wisdom, and business coaching to support leaders through profound personal and professional transitions. Her work explores how understanding and integrating archetypal energies can foster self-awareness, expand leadership capacity, and enable more conscious and sustainable organizational transformation.",
+        "With over 20 years of executive experience in multinational corporations, including Nike and IKEA, she brings a unique blend of global business insight, organizational development expertise, and transformative coaching.",
+        "Dr. Chen holds a Ph.D. in Organizational Development and Change from Fielding Graduate University and a Global EMBA from CEIBS. Her recently published book, Eastern and Western Archetypes of Leadership in the Age of Artificial Intelligence, explores how archetypal wisdom across cultures can reshape leadership and unlock human potentials in the AI era. As a published author, international speaker, and leadership practitioner, she is passionate about empowering leaders to awaken their inner wisdom, embrace wholeness, and create meaningful impact in an increasingly complex world.",
+      ],
+      facts: [
+        { value: "20+", label: "years of executive experience in multinational corporations, including Nike and IKEA" },
+        { value: "Ph.D.", label: "Organizational Development and Change, Fielding Graduate University" },
+        { value: "Author", label: "Eastern and Western Archetypes of Leadership in the Age of Artificial Intelligence" },
+      ],
+      focus: [
+        "Executive coaching",
+        "Leadership transformation",
+        "Archetype Integration Coaching®",
+        "Jungian psychology and Eastern wisdom",
+        "Organizational development",
+      ],
+      photo: { src: "/images/speakers/sandy-chen.webp", width: 400, height: 400 },
     },
   },
 ];

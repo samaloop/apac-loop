@@ -578,9 +578,12 @@ export default function RegistrationForm({
                         <span className="text-sm sm:text-lg">{option.audience}</span>
                       </span>
                       <span className="shrink-0 text-right text-lg font-bold tracking-tight sm:text-3xl">
-                        {formatSGD(priceSGDFor(option.kind))}
+                        {/* Group Pass shows the total for the group, then the per-person rate. */}
+                        {formatSGD(priceSGDFor(option.kind) * (option.kind === "group" ? GROUP_SIZE : 1))}
                         {option.kind === "group" && (
-                          <span className="block text-xs font-medium tracking-normal sm:text-sm">per person</span>
+                          <span className="block text-xs font-medium tracking-normal sm:text-sm">
+                            {formatSGD(priceSGDFor("group"))} / pax
+                          </span>
                         )}
                       </span>
                     </button>

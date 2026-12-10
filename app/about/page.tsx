@@ -31,6 +31,24 @@ const organizations = [
   },
 ];
 
+// Steering & Organising Committee. Add `photo` (square image in
+// /public/images/committee/) once we have it; until then the card shows initials.
+const committee: { name: string; credential?: string; role: string; photo?: string }[] = [
+  { name: "Ina Rizqie Amalia", credential: "MCC", role: "Conference Co-Chair", photo: "/images/committee/ina-rizqie-amalia.webp" },
+  { name: "M. Kurnia Siregar", credential: "MCC", role: "Conference Co-Chair", photo: "/images/committee/kurnia-siregar.webp" },
+  { name: "Suyin Ong", credential: "MCC", role: "APAC President", photo: "/images/committee/suyin-ong.webp" },
+  { name: "Irene Chia", credential: "PCC", role: "APAC Past President", photo: "/images/committee/irene-chia.webp" },
+  { name: "Lydia Goh", credential: "PCC", role: "Co-founder, APAC", photo: "/images/committee/lydia-goh.webp" },
+];
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .filter((part) => /^[A-Z][a-z]/.test(part))
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("");
+
 // The three pillars (people, systems, society), in the conference copy.
 const lenses = [
   { title: "For people", body: "Inspire individuals to unlock their potential and lead with purpose." },
@@ -76,6 +94,36 @@ export default function AboutPage() {
             </div>
           </div>
         ))}
+      </section>
+
+      <section className="border-t border-[#b0b0b0] bg-(--brand-cream)">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-20">
+          <h2 className="text-4xl leading-tight tracking-[-0.05em] sm:text-6xl">
+            Steering &amp; <em className="font-bold text-(--brand-coral)">Organising Committee</em>
+          </h2>
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
+            {committee.map((member) => (
+              <li key={member.name} className="flex flex-col items-center gap-4 text-center">
+                <div className="relative h-32 w-32 overflow-hidden rounded-full border-4 border-white bg-(--brand-blue) shadow-[6px_6px_0_var(--brand-yellow)] sm:h-36 sm:w-36">
+                  {member.photo ? (
+                    <Image src={member.photo} alt={member.name} fill sizes="144px" className="object-cover" />
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center text-4xl font-bold text-white" aria-hidden>
+                      {initials(member.name)}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-col gap-1">
+                  <p className="text-lg font-bold leading-snug">
+                    {member.name}
+                    {member.credential && <span className="font-semibold">, {member.credential}</span>}
+                  </p>
+                  <p className="text-xs font-bold uppercase tracking-[0.08em] text-(--brand-coral)">{member.role}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section className="bg-white">
