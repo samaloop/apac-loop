@@ -103,6 +103,40 @@ export const speakers: Speaker[] = [
     },
   },
   {
+    slug: "saba-hasanie",
+    name: "Dr Saba Hasanie",
+    firstName: "Saba",
+    role: "Founder & MD, OSC Leadership Development",
+    tier: "main",
+    cardPhoto: "/images/design/speaker-saba-hasanie-headshot.webp",
+    // Bio from her keynote proposal (APCC 2027 RFP, section 8); the last
+    // paragraph is shown as "beyond". High-resolution photo to follow.
+    profile: {
+      headline: "Doctorate in Coaching Psychology · ICF Master Certified Coach · EMCC Master Practitioner",
+      intro: "Coaching psychologist, practitioner-scholar and founder and managing director of OSC Leadership Development.",
+      bio: [
+        "Dr. Saba Hasanie is a coaching psychologist, practitioner-scholar and founder and managing director of OSC Leadership Development. An ICF Master Certified Coach and EMCC Master Practitioner, she has spent more than two decades working with senior leaders and teams in some of the world’s largest and most progressive organizations.",
+        "Saba holds a doctorate in coaching psychology. Her research examines how formative experiences shape leaders’ judgment and how they lead under pressure. She created the Origins Map™ to help leaders recognize these influences in their own lives. Her commitment to the coaching community extends to supervising coaches and developing her own practitioner certification programs, where coaches learn to bring biographical inquiry into their work with clients.",
+        "Saba is the author of two books. Her first, Unfolding: How Biographical Inquiry Informs Meaning Making in Coaching Psychology, explores the role of personal history in coaching. Her most recent book, The Blueprint to Leadership: How Your Origins Shape Leadership in a Complex World, was published by Routledge in 2026.",
+      ],
+      facts: [
+        { value: "25", label: "years across commercial leadership, consulting and leadership development" },
+        { value: "250+", label: "organizations worked with, and tens of thousands of leaders" },
+        { value: "MCC", label: "ICF Master Certified Coach and EMCC Master Practitioner" },
+      ],
+      focus: [
+        "Coaching psychology",
+        "Biographical inquiry",
+        "Leadership development",
+        "Coaching supervision",
+        "Origins Map™",
+      ],
+      beyond: "Originally from Canada, Saba has called Asia home for the past 17 years and lives in Singapore.",
+      photo: { src: "/images/speakers/saba-hasanie.webp", width: 213, height: 320 },
+      links: [{ label: "Visit OSC Leadership Development", href: "https://www.globalosc.com" }],
+    },
+  },
+  {
     slug: "fernando-hettiyadura",
     name: "Fernando Hettiyadura",
     role: "Trauma-Informed Coaching Pioneer",

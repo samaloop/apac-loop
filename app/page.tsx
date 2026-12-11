@@ -73,7 +73,9 @@ function SpeakerTile({ speaker, size }: { speaker: Speaker; size: "lg" | "sm" })
 
 type MysteryColor = "yellow" | "coral" | "teal" | "lilac";
 
-const mysteryFirstRow = ["teal", "lilac"] as const;
+// The keynote row holds 4 cards; "coming soon" cards fill what speakers leave.
+const KEYNOTE_ROW_SLOTS = 4;
+const mysteryFirstRow = ["teal", "lilac", "coral", "yellow"] as const;
 
 const mysteryGrid = [
   "yellow", "coral", "teal", "lilac", "yellow", "teal",
@@ -380,7 +382,7 @@ export default function Home() {
               {mainSpeakers.map((speaker) => (
                 <SpeakerTile key={speaker.slug} speaker={speaker} size="lg" />
               ))}
-              {mysteryFirstRow.map((color, i) => (
+              {mysteryFirstRow.slice(0, Math.max(0, KEYNOTE_ROW_SLOTS - mainSpeakers.length)).map((color, i) => (
                 <MysteryCard key={`first-${i}`} color={color} size="lg" />
               ))}
             </div>
