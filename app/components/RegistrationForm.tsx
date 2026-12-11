@@ -21,7 +21,6 @@ import {
   formatSGD,
 } from "@/app/data/pricing";
 import { contactEmailUrl, event, helpWhatsAppUrl } from "@/app/data/event";
-import { promoDiscount, describePromo, type AppliedPromo } from "@/app/data/promo";
 import { countries, DEFAULT_DIAL_COUNTRY } from "@/app/data/countries";
 
 type Attendee = {
@@ -188,15 +187,12 @@ function toMethodCurrency(method: PaymentMethod, sgd: number, rate: number): num
 function breakdownFor(
   method: PaymentMethod,
   tickets: TicketPayload[],
-  promo: AppliedPromo | null,
   rate: number
 ) {
   const subtotalSGD = basePriceSGDFor(tickets);
-  const promoSGD = promoDiscount(promo, subtotalSGD);
-  const totalSGD = subtotalSGD - promoSGD;
+  const totalSGD = subtotalSGD;
   return {
     subtotalSGD,
-    promoSGD,
     totalSGD,
     chargeTotal: toMethodCurrency(method, totalSGD, rate),
     currency: method.currency,
@@ -316,13 +312,12 @@ function Stepper({ step }: { step: number }) {
 
 async function createPayPalOrder(
   methodId: string,
-  tickets: TicketPayload[],
-  promoCode: string | undefined
+  tickets: TicketPayload[]
 ): Promise<string> {
   const response = await fetch("/api/paypal/create-order", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ method: methodId, tickets, promoCode, acceptedTerms: true }),
+    body: JSON.stringify({ method: methodId, tickets, acceptedTerms: true }),
   });
   const data = (await response.json()) as { id?: string; error?: string };
   if (!data.id) {
@@ -360,10 +355,6 @@ export default function RegistrationForm({
   const [submitting, setSubmitting] = useState(false);
   const [xenditLoading, setXenditLoading] = useState(false);
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod | null>(null);
-  const [promoInput, setPromoInput] = useState("");
-  const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(null);
-  const [promoError, setPromoError] = useState<string | null>(null);
-  const [promoLoading, setPromoLoading] = useState(false);
   // SGD→IDR rate for Xendit totals; replaced if the server reports a newer one.
   const [rate, setRate] = useState(idrRate);
 
@@ -457,35 +448,6 @@ export default function RegistrationForm({
     setSubmitting(false);
   }
 
-  async function applyPromo() {
-    if (!promoInput.trim()) return;
-    setPromoError(null);
-    setPromoLoading(true);
-    try {
-      const response = await fetch("/api/promo/validate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: promoInput }),
-      });
-      const result = (await response.json()) as { promo?: AppliedPromo; error?: string };
-      if (!result.promo) {
-        setPromoError(result.error ?? "This promo code is not valid");
-        return;
-      }
-      setAppliedPromo(result.promo);
-      setPromoInput("");
-    } catch {
-      setPromoError("Couldn't check this promo code. Please try again.");
-    } finally {
-      setPromoLoading(false);
-    }
-  }
-
-  function removePromo() {
-    setAppliedPromo(null);
-    setPromoError(null);
-  }
-
   async function payWithXendit() {
     if (!selectedMethod) return;
     setError(null);
@@ -497,7 +459,6 @@ export default function RegistrationForm({
         body: JSON.stringify({
           tickets,
           method: selectedMethod.id,
-          promoCode: appliedPromo?.code,
           idrRate: rate,
           acceptedTerms: true,
         }),
@@ -871,67 +832,15 @@ export default function RegistrationForm({
                   onSelect={setSelectedMethod}
                 />
 
-                <div className="flex flex-col gap-3">
-                  <p className="text-lg font-bold">Promo code</p>
-                  {appliedPromo ? (
-                    <div className="flex items-center justify-between gap-4 border-2 border-(--brand-blue) bg-(--brand-tint) px-5 py-4">
-                      <div>
-                        <p className="font-bold">{appliedPromo.code}</p>
-                        <p className="text-sm">{describePromo(appliedPromo)} applied</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={removePromo}
-                        disabled={submitting || xenditLoading}
-                        className="text-sm font-bold underline decoration-2 underline-offset-2 transition-colors enabled:hover:decoration-(--brand-coral) disabled:opacity-50"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex gap-3">
-                      <input
-                        type="text"
-                        value={promoInput}
-                        onChange={(event) => setPromoInput(event.target.value)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter") {
-                            event.preventDefault();
-                            applyPromo();
-                          }
-                        }}
-                        placeholder="Enter promo code"
-                        aria-label="Promo code"
-                        className={`${inputClass} uppercase`}
-                      />
-                      <button
-                        type="button"
-                        onClick={applyPromo}
-                        disabled={promoLoading || !promoInput.trim()}
-                        className="btn-outline shrink-0 rounded-full border border-(--brand-blue) px-6 font-bold disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {promoLoading ? "Checking…" : "Apply"}
-                      </button>
-                    </div>
-                  )}
-                  {promoError && <p className="text-sm font-medium text-[#c22f2f]">{promoError}</p>}
-                </div>
-
                 {selectedMethod &&
                   (() => {
-                    const b = breakdownFor(selectedMethod, tickets, appliedPromo, rate);
+                    const b = breakdownFor(selectedMethod, tickets, rate);
                     return (
                       <div className="flex flex-col gap-2 bg-(--brand-cream) p-5 text-base">
                         <div className="flex items-center justify-between">
                           <span>Ticket price × {tickets.length}</span>
                           <span>{formatSGD(b.subtotalSGD)}</span>
                         </div>
-                        {appliedPromo && (
-                          <div className="flex items-center justify-between text-[#c22f2f]">
-                            <span>Promo ({appliedPromo.code})</span>
-                            <span>−{formatSGD(b.promoSGD)}</span>
-                          </div>
-                        )}
                         <div className="mt-2 flex items-center justify-between border-t border-(--brand-rule) pt-3">
                           <span className="font-bold">Total</span>
                           <span className={`text-right text-2xl ${b.currency === "IDR" ? "" : "font-bold"}`}>
@@ -988,12 +897,9 @@ export default function RegistrationForm({
                     <PayPalButtons
                       disabled={submitting}
                       style={{ layout: "vertical", color: "gold", shape: "pill", height: 55 }}
-                      // Re-mount the buttons when the promo changes so createOrder
-                      // isn't stuck with the code from the first render.
-                      forceReRender={[appliedPromo?.code ?? ""]}
                       createOrder={() => {
                         setError(null);
-                        return createPayPalOrder(selectedMethod.id, tickets, appliedPromo?.code);
+                        return createPayPalOrder(selectedMethod.id, tickets);
                       }}
                       onApprove={(data) => capturePayment(data.orderID)}
                       onError={handlePaymentError}

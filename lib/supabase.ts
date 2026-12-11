@@ -23,6 +23,7 @@ export type Order = {
   payment_provider: "paypal" | "xendit";
   payment_status: "pending" | "paid" | "refunded";
   payment_reference: string;
+  // Left from the removed promo code feature; always null / 0 now.
   promo_code: string | null;
   discount_amount: string;
   created_at: string;
@@ -38,19 +39,6 @@ export type Order = {
   net_amount: string | null;
   settlement_status: string | null;
   amount_mismatch: boolean;
-};
-
-export type PromoCode = {
-  id: string;
-  code: string;
-  discount_type: "percent" | "fixed";
-  discount_value: string;
-  max_uses: number | null;
-  used_count: number;
-  valid_until: string | null;
-  active: boolean;
-  note: string | null;
-  created_at: string;
 };
 
 export type Ticket = {

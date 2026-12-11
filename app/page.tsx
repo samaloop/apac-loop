@@ -105,8 +105,8 @@ const whyAttend = [
 ];
 
 // The ticket table highlights the tier on sale today, so rebuild the page
-// hourly to move the highlight when a sale period ends.
-export const revalidate = 3600;
+// every minute to move the highlight soon after a sale period ends.
+export const revalidate = 60;
 
 const tierStatusLabel: Record<TierStatus, string> = {
   ended: "Ended",
@@ -224,10 +224,10 @@ export default function Home() {
             width={384}
             height={352}
             priority
-            className="pointer-events-none absolute bottom-0 left-0 h-auto w-40 sm:w-48 md:w-56 lg:w-64 xl:w-96"
+            className="pointer-events-none absolute bottom-0 left-0 hidden h-auto sm:block sm:w-48 md:w-56 lg:w-64 xl:w-96"
           />
         </div>
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pt-20 pb-16 sm:pt-24 sm:pb-20">
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pt-20 pb-6 sm:pt-24 sm:pb-20">
           <Image src="/images/logo_apac.webp" alt="APAC" width={140} height={79} className="h-14 w-auto self-start sm:h-20" />
           <p className="text-lg font-bold sm:text-2xl">{event.tagline}</p>
           <h1 className="max-w-3xl text-5xl font-extrabold uppercase leading-[1.02] tracking-tight sm:text-7xl lg:text-8xl">
@@ -254,7 +254,7 @@ export default function Home() {
               </svg>
               {event.date}
             </span>
-            <span className="h-6 w-px bg-white/60" aria-hidden />
+            <span className="hidden h-6 w-px bg-white/60 sm:block" aria-hidden />
             <span className="flex items-center gap-2">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5 text-(--brand-gold)" aria-hidden>
                 <path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11Z" />
@@ -281,17 +281,38 @@ export default function Home() {
             </Link>
           </div>
           {/* Extra space above this row keeps the tagline and date clear of the dancer's raised hand. */}
-          <div className="flex flex-wrap items-center gap-6 pt-8 pl-28 sm:pt-20 sm:pl-48 md:pt-24 md:pl-56 lg:pt-32 lg:pl-64 xl:pl-14">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-6 sm:pt-20 sm:pl-48 md:pt-24 md:pl-56 lg:pt-32 lg:pl-64 xl:pl-14">
             <a href="https://apacoaches.org/" target="_blank" rel="noopener noreferrer" className="flex flex-col text-xs transition-colors hover:text-(--brand-yellow)">
               <span className="text-white/80">Presented by</span>
               <span className="font-bold">{event.organizer} (APAC)</span>
             </a>
-            <span className="h-8 w-px bg-white/50" aria-hidden />
+            <span className="hidden h-8 w-px bg-white/50 sm:block" aria-hidden />
             <a href="https://www.loop-indonesia.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-xs transition-opacity hover:opacity-75">
               <span className="text-white/80">In Strategic Partnership With</span>
               <Image src="/images/Logo-loop.webp" alt="Loop Institute of Coaching" width={200} height={68} className="h-11 w-auto sm:h-12" />
             </a>
           </div>
+        </div>
+        {/* Phones: the dancer gets her own scene in front of the temple, below the text, instead of squeezing into a corner. */}
+        <div className="relative h-80 sm:hidden" aria-hidden>
+          <Image
+            src="/images/header_background_1.webp"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover object-[82%_55%] opacity-70 saturate-[0.85]"
+          />
+          {/* Same softening as the desktop hero: the temple fades into the navy from the left, top and bottom. */}
+          <div className="absolute inset-0 bg-linear-to-r from-(--brand-night) via-(--brand-night)/40 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-2/3 bg-linear-to-b from-(--brand-night) to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-(--brand-night) to-transparent" />
+          <Image
+            src="/images/hero-dancer.webp"
+            alt=""
+            width={384}
+            height={352}
+            className="pointer-events-none absolute bottom-0 left-2 h-auto w-60"
+          />
         </div>
       </section>
 

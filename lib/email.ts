@@ -117,6 +117,9 @@ export type TicketEmailReceipt = {
   paidAt: string;
   amount: string | number;
   currency: string;
+  // SGD → IDR rate, to show the total in both currencies (IDR via Xendit is
+  // the SGD price converted at this rate; PayPal's SGD gets an IDR estimate).
+  fxRate?: number | null;
   quantity: number;
   // Everyone on the order, so each attendee of a group sees the full group.
   participants: string[];
@@ -145,11 +148,46 @@ function formatMoney(amount: string | number, currency: string): string {
   return `${currency} ${value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
 }
 
+// The total in the other currency, under the amount charged:
+// IDR paid → "SGD 595.00" (the ticket price); SGD paid → "≈ IDR 7,083,750".
+function otherCurrencyLine(receipt: TicketEmailReceipt): string {
+  const amount = Number(receipt.amount);
+  const rate = Number(receipt.fxRate);
+  if (!Number.isFinite(amount) || !Number.isFinite(rate) || rate <= 0) return "";
+  const rateNote = `at S$ 1 = Rp ${rate.toLocaleString("en-US")}`;
+  if (receipt.currency === "IDR") return `${formatMoney(amount / rate, "SGD")} ${rateNote}`;
+  if (receipt.currency === "SGD") return `≈ ${formatMoney(Math.round(amount * rate), "IDR")} ${rateNote}`;
+  return "";
+}
+
 // "10 December 2026", in Bali time.
 function formatPaymentDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Makassar" });
+}
+
+// "Invite a friend" links: each opens a ready-to-send invitation with the
+// registration link (emails can't open the phone's share sheet).
+const INVITE_URL = `${SITE_URL}/register`;
+const INVITE_TEXT = `I'm going to the ${event.tagline} – ${event.name}, ${event.date} in Bali. Join me!`;
+
+function shareButtons() {
+  const text = encodeURIComponent(INVITE_TEXT);
+  const url = encodeURIComponent(INVITE_URL);
+  const links = [
+    { label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${INVITE_TEXT} ${INVITE_URL}`)}` },
+    { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${url}` },
+    { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${url}` },
+    { label: "X", href: `https://twitter.com/intent/tweet?text=${text}&url=${url}` },
+    {
+      label: "Email",
+      href: `mailto:?subject=${encodeURIComponent(`Join me at ${event.tagline}`)}&body=${encodeURIComponent(`${INVITE_TEXT}\n\nRegister here: ${INVITE_URL}`)}`,
+    },
+  ];
+  const button = (link: { label: string; href: string }) =>
+    `<a href="${escapeHtml(link.href)}" style="display:inline-block; margin:0 5px 8px 0; background-color:${C.yellow}; color:${C.night}; font-family:${FONT}; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; text-decoration:none; padding:10px 12px; border:2px solid ${C.night};">${escapeHtml(link.label)}</a>`;
+  return `<div>${links.map(button).join("")}</div>`;
 }
 
 // Section heading: coral eyebrow over a short blue rule, as on the site.
@@ -238,7 +276,14 @@ export function buildTicketEmailHtml({ name, email, ticketCode, category, receip
                     ${infoRow("Quantity", `${receipt.quantity} ticket${receipt.quantity > 1 ? "s" : ""}`)}
                     ${isGroup ? infoRow("Registered participants", receipt.participants.map(escapeHtml).join("<br />")) : ""}
                     ${infoRow("Payment date", escapeHtml(formatPaymentDate(receipt.paidAt)))}
-                    ${infoRow("Total amount paid", `<span style="font-size:18px; font-weight:700;">${escapeHtml(formatMoney(receipt.amount, receipt.currency))}</span>`)}
+                    ${infoRow(
+                      "Total amount paid",
+                      `<span style="font-size:18px; font-weight:700;">${escapeHtml(formatMoney(receipt.amount, receipt.currency))}</span>${
+                        otherCurrencyLine(receipt)
+                          ? `<br /><span style="font-size:13px; font-weight:600; color:${C.text};">${escapeHtml(otherCurrencyLine(receipt))}</span>`
+                          : ""
+                      }`,
+                    )}
                     ${infoRow("Payment status", `<span style="display:inline-block; padding:3px 10px; background-color:${C.teal}; color:${C.night}; font-size:12px; font-weight:700; letter-spacing:1px;">PAID – CONFIRMED</span>`, true)}
                   </table>
                 </td>
@@ -256,10 +301,11 @@ export function buildTicketEmailHtml({ name, email, ticketCode, category, receip
           <td class="px" style="padding:36px 40px 0 40px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${C.coral};">
               <tr>
-                <td class="btn" style="padding:28px 28px 30px 28px;">
+                <td style="padding:28px 28px 22px 28px;">
                   <p style="margin:0 0 10px 0; font-size:20px; line-height:1.3; font-weight:700; text-transform:uppercase; color:${C.night};">Great experiences are even better <em style="color:#ffffff;">when shared</em></p>
                   <p style="margin:0 0 20px 0; font-size:14px; line-height:1.65; color:${C.night};">Invite a friend, colleague or fellow coach to join you in Bali. Together, discover new perspectives, build meaningful connections and explore the next frontier of coaching, leadership and human development.</p>
-                  <a href="${SITE_URL}/register" style="display:inline-block; background-color:${C.yellow}; color:${C.night}; font-family:${FONT}; font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; text-decoration:none; padding:14px 28px; border:2px solid ${C.night};">Invite a friend – Share the conference</a>
+                  <p style="margin:0 0 12px 0; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#ffffff;">Invite a friend – share the conference</p>
+                  ${shareButtons()}
                 </td>
               </tr>
             </table>
@@ -329,7 +375,6 @@ export type AdminNotificationOrder = {
   currency: string;
   paymentReference: string;
   quantity: number;
-  promoCode?: string | null;
 };
 
 export type AdminNotificationAttendee = {
@@ -420,7 +465,6 @@ export function buildAdminNotificationHtml({
                     ${detailRow("Tickets", `${order.quantity} ticket${order.quantity > 1 ? "s" : ""}`)}
                     ${detailRow("Provider", providerLabel)}
                     ${detailRow("Payment ref", mono(order.paymentReference))}
-                    ${order.promoCode ? detailRow("Promo code", mono(order.promoCode)) : ""}
                   </table>
                 </td>
               </tr>

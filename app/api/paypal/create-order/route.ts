@@ -2,8 +2,6 @@ import { createOrder } from "@/lib/paypal";
 import { registrationOpen } from "@/app/data/registration";
 import { getPaymentMethod } from "@/app/data/fees";
 import { orderSubtotalSGD } from "@/app/data/pricing";
-import { promoDiscount, type AppliedPromo } from "@/app/data/promo";
-import { validatePromoCode } from "@/lib/promo";
 import { validateTickets, type RegistrationFields } from "@/lib/validation";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { checkMemberOrder } from "@/lib/apac";
@@ -19,7 +17,6 @@ export async function POST(request: Request) {
   const body = (await request.json()) as {
     method?: string;
     tickets?: RegistrationFields[];
-    promoCode?: string;
     acceptedTerms?: boolean;
   };
 
@@ -48,21 +45,11 @@ export async function POST(request: Request) {
   // Member orders were checked against a confirmed APAC membership above.
   const basePrice = orderSubtotalSGD(tickets);
 
-  let promo: AppliedPromo | null = null;
-  if (body.promoCode?.trim()) {
-    const promoResult = await validatePromoCode(body.promoCode);
-    if ("error" in promoResult) {
-      return Response.json({ error: promoResult.error }, { status: 400 });
-    }
-    promo = promoResult.promo;
-  }
-  // basePrice is in SGD (the base currency) and PayPal is charged in SGD, so
-  // the discounted subtotal is charged as is, with no conversion.
-  const discountedBaseSGD = basePrice - promoDiscount(promo, basePrice);
-  const total = discountedBaseSGD.toFixed(2);
+  // PayPal is charged in SGD (the base currency), so the subtotal is charged as is.
+  const total = basePrice.toFixed(2);
 
   try {
-    const orderId = await createOrder(total, "SGD", promo?.code);
+    const orderId = await createOrder(total, "SGD");
     return Response.json({ id: orderId });
   } catch (error) {
     console.error("Failed to create PayPal order", error);

@@ -19,6 +19,8 @@ export type CreateInvoiceArgs = {
   successRedirectUrl: string;
   failureRedirectUrl: string;
   paymentMethods?: string[];
+  // How long the invoice can be paid; Xendit's default (24 hours) when unset.
+  durationSeconds?: number;
 };
 
 export type CreateInvoiceResult = {
@@ -35,6 +37,7 @@ export async function createInvoice({
   successRedirectUrl,
   failureRedirectUrl,
   paymentMethods,
+  durationSeconds,
 }: CreateInvoiceArgs): Promise<CreateInvoiceResult> {
   const response = await fetch(`${XENDIT_API_BASE}/v2/invoices`, {
     method: "POST",
@@ -52,6 +55,7 @@ export async function createInvoice({
       success_redirect_url: successRedirectUrl,
       failure_redirect_url: failureRedirectUrl,
       ...(paymentMethods ? { payment_methods: paymentMethods } : {}),
+      ...(durationSeconds ? { invoice_duration: durationSeconds } : {}),
     }),
   });
 

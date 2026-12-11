@@ -3,18 +3,17 @@ import { registrationOpen } from "@/app/data/registration";
 import { getSupabaseServerClient } from "@/lib/supabase";
 import { validateTickets, type RegistrationFields } from "@/lib/validation";
 import { getPaymentMethod, type PaymentMethodId } from "@/app/data/fees";
-import { orderSubtotalSGD, sgdToIDR } from "@/app/data/pricing";
-import { promoDiscount, type AppliedPromo } from "@/app/data/promo";
-import { validatePromoCode } from "@/lib/promo";
+import { currentTier, orderSubtotalSGD, secondsUntilPriceEnds, sgdToIDR } from "@/app/data/pricing";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { event } from "@/app/data/event";
 import { getSgdToIdrRate } from "@/lib/fx";
 import { checkMemberOrder } from "@/lib/apac";
 
+const INVOICE_MAX_SECONDS = 24 * 60 * 60;
+
 type CreateInvoiceRequestBody = {
   method?: string;
   tickets?: RegistrationFields[];
-  promoCode?: string;
   // Registration Terms & Conditions ticked at checkout.
   acceptedTerms?: boolean;
   // The SGD→IDR rate the buyer saw on the form; must match the current rate.
@@ -75,23 +74,13 @@ export async function POST(request: Request) {
   // SGD tier total is converted to IDR with the daily ECB rate (lib/fx.ts).
   const basePriceSGD = orderSubtotalSGD(tickets);
 
-  let promo: AppliedPromo | null = null;
-  if (body.promoCode?.trim()) {
-    const promoResult = await validatePromoCode(body.promoCode);
-    if ("error" in promoResult) {
-      return Response.json({ error: promoResult.error }, { status: 400 });
-    }
-    promo = promoResult.promo;
-  }
-  const discountSGD = promoDiscount(promo, basePriceSGD);
   // Charge exactly what the buyer saw: if the rate moved since the form loaded,
   // send the new rate back so they can review the updated total first.
   const { rate } = await getSgdToIdrRate();
   if (body.idrRate !== rate) {
     return Response.json({ error: "rate_changed", idrRate: rate }, { status: 409 });
   }
-  const discountIDR = sgdToIDR(discountSGD, rate);
-  const total = sgdToIDR(basePriceSGD - discountSGD, rate);
+  const total = sgdToIDR(basePriceSGD, rate);
 
   const externalId = `reg-${crypto.randomUUID()}`;
   let invoice;
@@ -104,6 +93,9 @@ export async function POST(request: Request) {
       successRedirectUrl: `${siteUrl}/register/success`,
       failureRedirectUrl: `${siteUrl}/register?payment=failed`,
       paymentMethods: XENDIT_METHOD_CODES[method.id],
+      // The invoice can't be paid after this price period ends (plus a short
+      // grace), so nobody pays the old price the next day. Capped at Xendit's 24h default.
+      durationSeconds: Math.min(INVOICE_MAX_SECONDS, secondsUntilPriceEnds(currentTier())),
     });
   } catch (error) {
     console.error("Failed to create Xendit invoice", error);
@@ -126,8 +118,6 @@ export async function POST(request: Request) {
       payment_provider: "xendit",
       payment_status: "pending",
       payment_reference: invoice.id,
-      promo_code: promo?.code ?? null,
-      discount_amount: discountIDR,
       fx_rate: rate,
       apac_verification_id: verification?.id ?? null,
       // Our reference as Xendit shows it on the transaction.

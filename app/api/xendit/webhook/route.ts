@@ -2,7 +2,6 @@ import { timingSafeEqual } from "node:crypto";
 import { getSupabaseServerClient } from "@/lib/supabase";
 import { sendTicketEmail, sendAdminNotification, receiptNumberFor } from "@/lib/email";
 import { ticketCategoryLabel } from "@/app/data/pricing";
-import { redeemPromoCode } from "@/lib/promo";
 import { consumeVerification } from "@/lib/apac";
 import { syncXenditOrder } from "@/lib/payments";
 
@@ -87,7 +86,7 @@ export async function POST(request: Request) {
     .update({ payment_status: "paid" })
     .eq("payment_reference", body.id)
     .eq("payment_status", "pending")
-    .select("id, amount, currency, quantity, promo_code, apac_verification_id, payment_reference")
+    .select("id, amount, currency, quantity, fx_rate, apac_verification_id, payment_reference")
     .single();
 
   if (updateError || !order) {
@@ -97,9 +96,6 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, alreadyProcessedOrMissing: true });
   }
 
-  if (order.promo_code) {
-    await redeemPromoCode(order.promo_code);
-  }
   if (order.apac_verification_id) {
     await consumeVerification(order.apac_verification_id, order.id);
   }
@@ -119,6 +115,7 @@ export async function POST(request: Request) {
     paidAt: body.paid_at ?? new Date().toISOString(),
     amount: order.amount,
     currency: order.currency,
+    fxRate: order.fx_rate,
     quantity: tickets.length,
     participants: tickets.map((ticket) => ticket.full_name),
   };
@@ -150,7 +147,6 @@ export async function POST(request: Request) {
       currency: order.currency,
       paymentReference: body.id,
       quantity: order.quantity,
-      promoCode: order.promo_code,
     },
     attendees: tickets.map((ticket) => ({
       name: ticket.full_name,

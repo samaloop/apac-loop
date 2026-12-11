@@ -82,6 +82,23 @@ export function currentTier(now: Date = new Date()): PricingTier {
   return pricingTiers.find((tier) => endOf(tier) >= now.getTime()) ?? pricingTiers[pricingTiers.length - 1];
 }
 
+// Grace after a sale period ends: a payment started before the switch can
+// still finish at that price for this long (PayPal capture, Xendit invoice).
+export const PRICE_SWITCH_GRACE_SECONDS = 15 * 60;
+
+// Seconds until `tier` stops being sold, plus the grace period; 0 once over.
+export function secondsUntilPriceEnds(tier: PricingTier, now: Date = new Date()): number {
+  return Math.max(0, Math.floor((endOf(tier) - now.getTime()) / 1000) + PRICE_SWITCH_GRACE_SECONDS);
+}
+
+// True while a ticket of this tier may still be paid for: it is on sale now,
+// or it ended less than the grace period ago.
+export function isTierStillPayable(ticketType: string, now: Date = new Date()): boolean {
+  const tier = getPricingTier(ticketType);
+  if (!tier) return false;
+  return tier.id === currentTier(now).id || (endOf(tier) < now.getTime() && secondsUntilPriceEnds(tier, now) > 0);
+}
+
 export function tierStatus(tier: PricingTier, now: Date = new Date()): TierStatus {
   const t = now.getTime();
   if (endOf(tier) < t) return "ended";
@@ -125,7 +142,7 @@ export function ticketCategoryLabel(ticketType: string, isMember: boolean, order
   return `${tier?.name ?? ticketType} · ${kind}`;
 }
 
-// SGD subtotal for an order, before any promo code. Used by the registration
+// SGD subtotal for an order. Used by the registration
 // form and every payment route, so what's shown is what's charged.
 export function orderSubtotalSGD(tickets: { ticketType?: string; isMember?: boolean }[]): number {
   return tickets.reduce((sum, ticket) => {

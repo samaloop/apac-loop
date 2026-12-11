@@ -40,9 +40,8 @@ async function getAccessToken(): Promise<string> {
   return data.access_token;
 }
 
-// customId rides along on the PayPal order and comes back in the capture
-// response — used to carry the promo code from create to capture without
-// trusting the browser to resend it.
+// customId (optional) rides along on the PayPal order and comes back in the
+// capture response.
 export async function createOrder(
   amount: string,
   currency: string,

@@ -1,10 +1,9 @@
 import { captureOrder } from "@/lib/paypal";
 import { getSupabaseServerClient } from "@/lib/supabase";
 import { sendTicketEmail, sendAdminNotification, receiptNumberFor } from "@/lib/email";
-import { findPromoCode, redeemPromoCode, toAppliedPromo } from "@/lib/promo";
 import { validateTickets, type RegistrationFields } from "@/lib/validation";
-import { orderSubtotalSGD, ticketCategoryLabel } from "@/app/data/pricing";
-import { promoDiscount } from "@/app/data/promo";
+import { isTierStillPayable, orderSubtotalSGD, ticketCategoryLabel } from "@/app/data/pricing";
+import { getSgdToIdrRate } from "@/lib/fx";
 import { consumeVerification, getMemberVerification, verificationIdFrom } from "@/lib/apac";
 
 type CaptureRequestBody = {
@@ -26,6 +25,16 @@ export async function POST(request: Request) {
   const tickets = body.tickets as Required<RegistrationFields>[];
   const buyer = tickets[0];
 
+  // An order approved on PayPal just before a price period ended may still be
+  // captured shortly after (grace period); a much older approval is refused
+  // before capturing, so no money moves and the buyer reloads the new price.
+  if (!tickets.every((ticket) => isTierStillPayable(ticket.ticketType))) {
+    return Response.json(
+      { success: false, error: "This ticket period has ended. You have not been charged. Please reload the page and try again." },
+      { status: 409 }
+    );
+  }
+
   let capture;
   try {
     capture = await captureOrder(body.orderID);
@@ -41,15 +50,7 @@ export async function POST(request: Request) {
     );
   }
 
-  // The promo code comes back from PayPal itself (set as custom_id at
-  // create-order), so it reflects the discount actually priced into this
-  // payment. Looked up without re-checking validity — the payment already
-  // happened at that price, this is only for the record.
-  const promo = capture.customId ? await findPromoCode(capture.customId) : null;
   const basePrice = orderSubtotalSGD(tickets);
-  // basePrice and the whole order are in SGD (PayPal's charge currency), so
-  // the discount is already in the right currency.
-  const discountAmount = promo ? promoDiscount(toAppliedPromo(promo), basePrice) : 0;
 
   // Member orders were checked at create-order; record the verified member ID
   // (never the one typed in the browser). If the check lapsed in between, the
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
     ticket.isMember ? (verification?.memberId ?? ticket.memberId.trim()) : null;
 
   // What we priced (fixed price, no fee) vs what PayPal says it captured.
-  const expectedAmount = (basePrice - discountAmount).toFixed(2);
+  const expectedAmount = basePrice.toFixed(2);
   const amountMismatch = capture.amount !== null && Number(capture.amount) !== Number(expectedAmount);
   if (amountMismatch) {
     console.error(`PayPal order ${body.orderID}: captured ${capture.amount} but expected ${expectedAmount}`);
@@ -86,8 +87,6 @@ export async function POST(request: Request) {
       payment_provider: "paypal",
       payment_status: "paid",
       payment_reference: body.orderID,
-      promo_code: promo?.code ?? null,
-      discount_amount: discountAmount,
       // As PayPal reports them, for reconciliation with the PayPal dashboard.
       provider_payment_id: capture.captureId,
       paid_at: capture.capturedAt ?? new Date().toISOString(),
@@ -114,9 +113,6 @@ export async function POST(request: Request) {
     );
   }
 
-  if (promo) {
-    await redeemPromoCode(promo.code);
-  }
   if (verification) {
     await consumeVerification(verification.id, order.id);
   }
@@ -160,6 +156,8 @@ export async function POST(request: Request) {
     paidAt: capture.capturedAt ?? new Date().toISOString(),
     amount: capture.amount ?? expectedAmount,
     currency: capture.currency ?? "SGD",
+    // Today's rate, for the IDR estimate shown next to the SGD total.
+    fxRate: (await getSgdToIdrRate()).rate,
     quantity: insertedTickets.length,
     participants: insertedTickets.map((ticket) => ticket.full_name),
   };
@@ -190,7 +188,6 @@ export async function POST(request: Request) {
       currency: capture.currency ?? "SGD",
       paymentReference: body.orderID,
       quantity: tickets.length,
-      promoCode: promo?.code ?? null,
     },
     attendees: tickets.map((ticket, index) => ({
       name: ticket.name!.trim(),

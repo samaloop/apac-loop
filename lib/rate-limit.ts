@@ -22,7 +22,7 @@ function sweep(now: number) {
 
 export type RateLimitResult = { ok: boolean; retryAfterSeconds: number };
 
-// `key` groups the counter (e.g. "promo:1.2.3.4"). `limit` requests are
+// `key` groups the counter (e.g. "admin:1.2.3.4"). `limit` requests are
 // allowed per `windowMs` milliseconds.
 export function rateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
   const now = Date.now();
