@@ -2,10 +2,30 @@ import "server-only";
 
 const XENDIT_API_BASE = "https://api.xendit.co";
 
+// One switch (XENDIT_ENV = "demo" | "live") picks which Xendit credential
+// set is used, like NEXT_PUBLIC_PAYPAL_ENV for PayPal. Xendit has one API
+// URL; test vs live mode comes from the key itself. Server-only, so changing
+// it on the host needs a restart, not a rebuild. The old unprefixed names
+// (XENDIT_SECRET_KEY, ...) still work as a fallback.
+export const XENDIT_IS_LIVE = process.env.XENDIT_ENV === "live";
+
+function xenditEnv(name: "SECRET_KEY" | "WEBHOOK_TOKEN" | "OTHER_WEBHOOK_URL"): string | undefined {
+  const prefixed = process.env[`${XENDIT_IS_LIVE ? "LIVE" : "DEMO"}_XENDIT_${name}`];
+  return prefixed || process.env[`XENDIT_${name}`] || undefined;
+}
+
+export const xenditConfig = {
+  secretKey: () => xenditEnv("SECRET_KEY"),
+  webhookToken: () => xenditEnv("WEBHOOK_TOKEN"),
+  // Set only when this site is the registered webhook URL and forwards the
+  // other site's events (see app/api/xendit/webhook/route.ts).
+  otherWebhookUrl: () => xenditEnv("OTHER_WEBHOOK_URL"),
+};
+
 function getAuthHeader(): string {
-  const secretKey = process.env.XENDIT_SECRET_KEY;
+  const secretKey = xenditConfig.secretKey();
   if (!secretKey) {
-    throw new Error("Missing XENDIT_SECRET_KEY");
+    throw new Error(`Missing Xendit ${XENDIT_IS_LIVE ? "live" : "demo"} secret key`);
   }
   return `Basic ${Buffer.from(`${secretKey}:`).toString("base64")}`;
 }

@@ -26,8 +26,9 @@ export const pricingTiers: PricingTier[] = [
     tagline: "Best value",
     startDate: "2026-12-15",
     endDate: "2027-01-30",
-    memberPrice: 495,
-    nonMemberPrice: 595,
+    // TEMPORARY for the live payment test — restore to memberPrice: 495, nonMemberPrice: 595.
+    memberPrice: 1,
+    nonMemberPrice: 1,
     sku: "APAC-SEB-2027",
   },
   {

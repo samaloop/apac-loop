@@ -4,6 +4,7 @@ import { sendTicketEmail, sendAdminNotification, receiptNumberFor } from "@/lib/
 import { ticketCategoryLabel } from "@/app/data/pricing";
 import { consumeVerification } from "@/lib/apac";
 import { syncXenditOrder } from "@/lib/payments";
+import { xenditConfig } from "@/lib/xendit";
 
 type XenditInvoiceWebhookBody = {
   id: string;
@@ -17,7 +18,7 @@ const PAID_STATUSES = new Set(["PAID", "SETTLED"]);
 const OWN_EXTERNAL_ID_PREFIX = "reg-";
 
 function isValidToken(receivedToken: string | null): boolean {
-  const expectedToken = process.env.XENDIT_WEBHOOK_TOKEN;
+  const expectedToken = xenditConfig.webhookToken();
   if (!expectedToken || !receivedToken) return false;
 
   const expected = Buffer.from(expectedToken);
@@ -31,7 +32,7 @@ function isValidToken(receivedToken: string | null): boolean {
 // shares its Xendit account with another website (Samaloop) that also uses
 // Invoices. Either site can be the registered URL and forward the other's
 // events:
-// - XENDIT_OTHER_WEBHOOK_URL set: this route is the registered URL and
+// - DEMO_/LIVE_XENDIT_OTHER_WEBHOOK_URL set (per XENDIT_ENV): this route is the registered URL and
 //   forwards anything that isn't ours (external_id prefix) to the other site.
 // - Unset: the other site is the registered URL and forwards only our events
 //   here; anything else is acknowledged and ignored. Leave it unset whenever
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
   const body = JSON.parse(rawBody) as XenditInvoiceWebhookBody;
 
   if (!body.external_id?.startsWith(OWN_EXTERNAL_ID_PREFIX)) {
-    const forwardUrl = process.env.XENDIT_OTHER_WEBHOOK_URL;
+    const forwardUrl = xenditConfig.otherWebhookUrl();
     if (forwardUrl) return forwardToOtherSite(rawBody, callbackToken as string, forwardUrl);
     // 200 so Xendit (or the forwarding site) doesn't retry an event that isn't ours.
     return Response.json({ ok: true, ignored: "not a registration invoice" });
