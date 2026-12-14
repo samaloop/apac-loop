@@ -32,6 +32,8 @@ export type Speaker = {
   // What the page calls them ("About Brian"); defaults to the first word of
   // the name, so set it when the name starts with a title such as "Dr".
   firstName?: string;
+  // ICF credential shown after the name on the home page card ("MCC", "PCC").
+  credential?: string;
   // Short role for the home page card.
   role: string;
   tier: SpeakerTier;
@@ -44,6 +46,7 @@ export const speakers: Speaker[] = [
   {
     slug: "brian-underhill",
     name: "Dr Brian Underhill",
+    credential: "PCC",
     firstName: "Brian",
     role: "Founder and CEO of CoachSource",
     tier: "main",
@@ -76,6 +79,7 @@ export const speakers: Speaker[] = [
   {
     slug: "jean-francois-cousin",
     name: "Jean-François Cousin",
+    credential: "MCC",
     role: "Former ICF Global Board Chair",
     tier: "main",
     cardPhoto: "/images/design/speaker-jean-francois-cousin.webp",
@@ -105,10 +109,11 @@ export const speakers: Speaker[] = [
   {
     slug: "saba-hasanie",
     name: "Dr Saba Hasanie",
+    credential: "MCC",
     firstName: "Saba",
     role: "Founder & MD, OSC Leadership Development",
     tier: "main",
-    cardPhoto: "/images/design/speaker-saba-hasanie-headshot.webp",
+    cardPhoto: "/images/design/speaker-saba-hasanie-headshot-2.webp",
     // Bio from her keynote proposal (APCC 2027 RFP, section 8); the last
     // paragraph is shown as "beyond". High-resolution photo to follow.
     profile: {
@@ -132,13 +137,14 @@ export const speakers: Speaker[] = [
         "Origins Map™",
       ],
       beyond: "Originally from Canada, Saba has called Asia home for the past 17 years and lives in Singapore.",
-      photo: { src: "/images/speakers/saba-hasanie.webp", width: 213, height: 320 },
+      photo: { src: "/images/speakers/saba-hasanie-2.webp", width: 300, height: 300 },
       links: [{ label: "Visit OSC Leadership Development", href: "https://www.globalosc.com" }],
     },
   },
   {
     slug: "fernando-hettiyadura",
     name: "Fernando Hettiyadura",
+    credential: "MCC",
     role: "Trauma-Informed Coaching Pioneer",
     tier: "featured",
     cardPhoto: "/images/design/speaker-fernando-hettiyadura-headshot.webp",
@@ -171,6 +177,7 @@ export const speakers: Speaker[] = [
   {
     slug: "lux-hettiyadura",
     name: "Lux Hettiyadura",
+    credential: "PCC",
     role: "Creator of the CADP Coaching Specialization",
     tier: "featured",
     cardPhoto: "/images/design/speaker-lux-hettiyadura-headshot.webp",
@@ -202,6 +209,7 @@ export const speakers: Speaker[] = [
   {
     slug: "tensei-yoshida",
     name: "Tensei Yoshida",
+    credential: "MCC",
     role: "Founder, Mindfulness-based Coach Camp",
     tier: "featured",
     cardPhoto: "/images/design/speaker-tensei-yoshida-headshot-2.webp",

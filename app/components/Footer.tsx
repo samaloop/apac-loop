@@ -9,7 +9,7 @@ const footerLinks = [
   { href: "/agenda", label: "Agenda" },
   { href: "/#speakers", label: "Speakers" },
   { href: "/venue", label: "Venue & Bali" },
-  { href: "/sponsors", label: "Partners & Sponsors" },
+  { href: "/sponsors", label: "Sponsorship Partners" },
   { href: "/faq", label: "FAQ" },
   { href: "/terms", label: "Terms & Conditions" },
 ];
@@ -40,17 +40,18 @@ export default function Footer() {
             </a>
           </nav>
         </div>
-        <div className="flex flex-col gap-2 text-sm text-(--brand-rule) sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2027 {event.organizer}. Conference information is subject to confirmation.</p>
+        <div className="flex flex-col gap-4 text-sm text-(--brand-rule) sm:flex-row sm:items-center sm:justify-between">
+          {/* Loop logo is the same height as the APAC logo above. */}
           <a
             href="https://www.loop-indonesia.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 transition-opacity hover:opacity-75"
+            className="flex items-center gap-4 transition-opacity hover:opacity-75"
           >
             <span>In Strategic Partnership With</span>
-            <Image src="/images/Logo-loop.webp" alt="Loop Institute of Coaching" width={200} height={68} className="h-10 w-auto sm:h-12" />
+            <Image src="/images/Logo-loop.webp" alt="Loop Institute of Coaching" width={235} height={80} className="h-16 w-auto sm:h-20" />
           </a>
+          <p className="sm:text-right">© 2027 {event.organizer}. Conference information is subject to confirmation.</p>
         </div>
       </div>
     </footer>

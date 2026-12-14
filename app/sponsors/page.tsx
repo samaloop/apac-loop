@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PageHero from "../components/PageHero";
 
 export const metadata: Metadata = {
-  title: "Partners & Sponsors | APAC Coaching Conference Bali 2027",
+  title: "Sponsorship Partners | APAC Coaching Conference Bali 2027",
   description:
     "Partner with APAC Coaching Conference Bali 2027 and connect with a specialist international audience of coaches, leaders, HR and L&D professionals and changemakers.",
 };
@@ -11,23 +11,23 @@ export const metadata: Metadata = {
 // only once approved, so the levels show their descriptions alone.
 const levels = [
   {
-    name: "Frontier Partner",
-    body: "Our premier partnership opportunity, designed for organisations seeking prominent visibility and meaningful engagement.",
+    name: "Frontier Sponsorship",
+    body: "Our premier sponsorship opportunity, designed for organisations seeking prominent visibility and meaningful engagement.",
     color: "bg-(--brand-yellow)",
     premier: true,
   },
   {
-    name: "Impact Partner",
+    name: "Impact Sponsorship",
     body: "Connect your brand with leadership, people development and organisational transformation.",
     color: "bg-(--brand-coral)",
   },
   {
-    name: "Community Partner",
+    name: "Community Sponsorship",
     body: "Support the coaching community and participate in a shared learning experience.",
     color: "bg-(--brand-teal)",
   },
   {
-    name: "Supporting Partner",
+    name: "Supporting Sponsorship",
     body: "Contribute to the conference and connect with a specialist professional audience.",
     color: "bg-(--brand-lilac)",
   },
@@ -46,7 +46,7 @@ export default function SponsorsPage() {
   return (
     <div className="flex flex-col bg-(--brand-cream) text-(--brand-ink)">
       <PageHero
-        eyebrow="Partners & Sponsors"
+        eyebrow="Sponsorship Partners"
         title="Together at"
         highlight="the frontier."
         description="Invest in people. Transform organisations. Create impact beyond borders."
@@ -59,20 +59,20 @@ export default function SponsorsPage() {
           audience of coaches, leaders, HR and L&amp;D professionals and changemakers.
         </p>
         <div className="flex flex-col gap-4">
-          <p className="text-sm font-bold uppercase tracking-[0.14em] text-(--brand-coral)">A partnership with purpose</p>
+          <p className="text-sm font-bold uppercase tracking-[0.14em] text-(--brand-coral)">A sponsorship with purpose</p>
           <p className="text-lg leading-8">
-            Our partnerships bring together organisations that believe in human potential, conscious
+            Our sponsorships bring together organisations that believe in human potential, conscious
             leadership and meaningful change. Explore opportunities for brand recognition, professional
             engagement and organisational learning.
           </p>
         </div>
       </section>
 
-      {/* Partnership levels */}
+      {/* Sponsorship levels */}
       <section className="bg-white">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-20">
           <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
-            Partnership <em className="font-bold text-(--brand-coral)">opportunities.</em>
+            Sponsorship <em className="font-bold text-(--brand-coral)">opportunities.</em>
           </h2>
           <div className="grid gap-5 md:grid-cols-3">
             {levels.map((level) => (
@@ -89,7 +89,7 @@ export default function SponsorsPage() {
                 <div className="flex flex-1 flex-col gap-3 px-7 py-7">
                   {level.premier && (
                     <p className="w-fit bg-(--brand-ink) px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-white">
-                      Premier partnership
+                      Premier sponsorship
                     </p>
                   )}
                   <p className="text-lg leading-8">{level.body}</p>
@@ -107,7 +107,7 @@ export default function SponsorsPage() {
       <section className="bg-(--brand-blue) text-white" style={{ backgroundImage: rings("90% 20%", 60, 0.07) }}>
         <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-20 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-center">
           <div className="flex flex-col gap-4">
-            <p className="text-sm font-bold uppercase tracking-[0.14em] text-(--brand-yellow)">Become a partner</p>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-(--brand-yellow)">Become a sponsorship partner</p>
             <h2 className="text-4xl font-bold leading-tight sm:text-5xl">Let&apos;s build the frontier together.</h2>
             <p className="text-lg leading-8 text-white/90">
               We welcome conversations with organisations whose purpose aligns with The Next Frontier.
@@ -125,7 +125,7 @@ export default function SponsorsPage() {
               href={becomePartnerUrl}
               className="btn-yellow-on-dark flex h-14 items-center justify-center rounded-full bg-(--brand-yellow) px-10 text-base font-bold uppercase text-(--brand-ink)"
             >
-              Become a partner
+              Become a sponsorship partner
             </a>
             <a
               href={proposalUrl}
@@ -139,14 +139,14 @@ export default function SponsorsPage() {
 
       {/* Partner recognition: approved names and logos only, once confirmed */}
       <section className="mx-auto flex w-full max-w-6xl flex-col items-center gap-8 px-6 py-20 text-center">
-        <p className="text-sm font-bold uppercase tracking-[0.14em] text-(--brand-coral)">Our partners</p>
+        <p className="text-sm font-bold uppercase tracking-[0.14em] text-(--brand-coral)">Sponsorship Partners</p>
         <div className="grid w-full grid-cols-2 border-y border-(--brand-text)/50 sm:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
             <div
               key={i}
               className="flex h-24 items-center justify-center border-r border-(--brand-text)/30 px-3 text-sm text-(--brand-text)/70 last:border-r-0"
             >
-              Partner to be announced
+              Sponsor to be announced
             </div>
           ))}
         </div>

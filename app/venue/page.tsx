@@ -131,10 +131,19 @@ export default function VenuePage() {
         </div>
 
         <div className="flex flex-col gap-5 border-2 border-dashed border-(--brand-blue)/50 bg-white px-6 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p className="max-w-3xl text-base leading-7">
-            Hotels, tours and transfers are booked and invoiced by {travelPartner.name}, separately from
-            your conference ticket. For questions about your stay or holiday plans, contact them directly.
-          </p>
+          <div className="flex max-w-3xl flex-col gap-3">
+            <p className="text-base leading-7">
+              Prefer to have your travel arranged for you? Our official travel partner, {travelPartner.name},
+              can book your hotel, tours and airport transfers. This is entirely optional: you are welcome
+              to make your own travel arrangements.
+            </p>
+            <p className="text-sm leading-6 text-(--brand-text)/80">
+              <span className="font-bold">Please note:</span> all bookings made through {travelPartner.name},
+              including confirmation, invoicing, payment, changes and cancellations, are managed directly
+              by {travelPartner.name} and are separate from your conference registration. For questions
+              about your stay or holiday plans, please contact them directly.
+            </p>
+          </div>
           <div className="flex shrink-0 flex-wrap gap-3">
             <a
               href={travelPartner.bookingUrl}
@@ -150,7 +159,7 @@ export default function VenuePage() {
               rel="noopener noreferrer"
               className="btn-outline flex h-12 items-center rounded-full border border-(--brand-blue) px-6 text-sm font-bold uppercase"
             >
-              WhatsApp {travelPartner.name}
+              WhatsApp Travel Partner
             </a>
           </div>
         </div>

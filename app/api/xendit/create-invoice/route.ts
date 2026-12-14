@@ -27,7 +27,6 @@ type CreateInvoiceRequestBody = {
 const XENDIT_METHOD_CODES: Partial<Record<PaymentMethodId, string[]>> = {
   "xendit-va": ["BCA", "BNI", "BRI", "MANDIRI", "PERMATA"],
   "xendit-qris": ["QRIS"],
-  "xendit-ewallet": ["OVO", "DANA", "LINKAJA", "SHOPEEPAY"],
   "xendit-card": ["CREDIT_CARD"],
 };
 

@@ -27,5 +27,10 @@ export const helpWhatsAppUrl = `https://wa.me/${event.whatsapp}?text=${encodeURI
   "Hi, I have a question about APAC Coaching Conference Bali 2027."
 )}`;
 
+export const email = `https://wa.me/${event.whatsapp}?text=${encodeURIComponent(
+ "Hi, I have a question about APAC Coaching Conference Bali 2027."
+)}`;
+
+
 // Email link to the conference team.
 export const contactEmailUrl = `mailto:${event.email}`;

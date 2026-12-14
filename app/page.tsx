@@ -52,7 +52,10 @@ function SpeakerTile({ speaker, size }: { speaker: Speaker; size: "lg" | "sm" })
         )}
       </div>
       <div className={`flex flex-col items-center justify-center text-center ${lg ? "h-16 px-2" : "h-14 px-1.5"}`}>
-        <p className={`font-bold leading-tight text-(--brand-coral) ${lg ? "text-xs" : "text-[11px]"}`}>{speaker.name}</p>
+        <p className={`font-bold leading-tight text-(--brand-coral) ${lg ? "text-xs" : "text-[11px]"}`}>
+          {speaker.name}
+          {speaker.credential && <span className="font-semibold">, {speaker.credential}</span>}
+        </p>
         <p className={`leading-tight text-(--brand-text) ${lg ? "text-[11px]" : "text-[10px]"}`}>{speaker.role}</p>
       </div>
     </>
@@ -63,7 +66,7 @@ function SpeakerTile({ speaker, size }: { speaker: Speaker; size: "lg" | "sm" })
   return (
     <Link
       href={href}
-      aria-label={`${speaker.name}, ${speaker.role}: view profile`}
+      aria-label={`${speaker.name}${speaker.credential ? `, ${speaker.credential}` : ""}, ${speaker.role}: view profile`}
       className={`${frame} group outline-none ring-(--brand-yellow) transition duration-300 ease-out hover:shadow-[0_18px_40px_-12px_rgb(0_0_0_/_0.6)] hover:ring-4 focus-visible:ring-4 motion-safe:hover:-translate-y-2 motion-safe:focus-visible:-translate-y-2`}
     >
       {body}
@@ -86,13 +89,13 @@ const pillarColors: MysteryColor[] = ["coral", "teal", "yellow"];
 
 const days = [
   {
-    label: "Day 1",
+    label: "Day 1 · Wednesday",
     date: "22 September",
     title: "Gather. Expand. Connect.",
     body: "Inspiring keynotes, interactive breakout sessions, thematic conversations and an evening of cross-cultural celebration.",
   },
   {
-    label: "Day 2",
+    label: "Day 2 · Thursday",
     date: "23 September",
     title: "Explore. Integrate. Act.",
     body: "Fresh perspectives, practical exploration and collective reflection to turn insights into meaningful action.",
@@ -371,8 +374,7 @@ export default function Home() {
             </h2>
             <p className="leading-7 text-white/90">
               Discover leading thinkers and practitioners who are expanding the possibilities of
-              coaching, leadership and human development. Our speaker lineup will be announced
-              progressively.
+              coaching, leadership and human development.
             </p>
           </div>
 
@@ -399,6 +401,9 @@ export default function Home() {
               ))}
             </div>
           </div>
+          <p className="text-center text-sm italic text-white/75">
+            Our speaker lineup will be announced progressively.
+          </p>
         </div>
       </section>
 
@@ -466,8 +471,8 @@ export default function Home() {
           <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <div className="relative aspect-[377/429] w-full max-w-sm bg-(--brand-night)">
               <Image
-                src="/images/design/conference-hall.webp"
-                alt="Conference hall with an audience"
+                src="/images/design/two-days-roundtable.webp"
+                alt="Delegates in conversation around a round table"
                 fill
                 sizes="(min-width: 768px) 384px, 100vw"
                 className="object-cover"
@@ -711,9 +716,9 @@ export default function Home() {
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-10 px-6 py-24">
           <div className="flex flex-col items-center gap-3 text-center">
             <Eyebrow className="text-(--brand-ink)">Together at the frontier</Eyebrow>
-            <h2 className="text-4xl font-bold tracking-tight text-(--brand-ink) sm:text-5xl">Our partners</h2>
+            <h2 className="text-4xl font-bold tracking-tight text-(--brand-ink) sm:text-5xl">Sponsorship Partners</h2>
             <p className="max-w-xl leading-7">
-              Meet the partners investing in the future of coaching and human-centred leadership.
+              Meet the sponsors investing in the future of coaching and human-centred leadership.
             </p>
           </div>
           <div className="grid w-full grid-cols-2 border-y border-(--brand-text)/50 sm:grid-cols-3 lg:grid-cols-6">
@@ -722,7 +727,7 @@ export default function Home() {
                 key={i}
                 className="flex h-24 items-center justify-center border-r border-(--brand-text)/30 px-3 text-center text-sm text-(--brand-text)/70 last:border-r-0"
               >
-                Partner to be announced
+                Sponsor to be announced
               </div>
             ))}
           </div>
@@ -730,7 +735,7 @@ export default function Home() {
             href="/sponsors"
             className="link-arrow flex items-center gap-2 border-b-2 border-(--brand-ink) pb-1 text-sm font-bold text-(--brand-ink)"
           >
-            Explore partnership opportunities
+            Explore sponsorship opportunities
             <span aria-hidden>→</span>
           </Link>
         </div>
@@ -783,7 +788,7 @@ export default function Home() {
 
       {/* Closing call to action */}
       <section className="relative overflow-hidden bg-(--brand-blue) text-white">
-        <Image src="/images/design/cta-audience.webp" alt="" fill sizes="100vw" className="object-cover" />
+        <Image src="/images/design/cta-roundtable.webp" alt="" fill sizes="100vw" className="object-cover" />
         {/* Dark overlay so the white and yellow text stays readable on the photo. */}
         <div
           aria-hidden

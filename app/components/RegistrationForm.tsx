@@ -892,11 +892,21 @@ export default function RegistrationForm({
                     {xenditLoading ? "Redirecting…" : "Pay now"}
                   </PillButton>
                 )}
-                {selectedMethod?.provider === "paypal" && termsAccepted && (
+                {!selectedMethod && (
+                  <p className="self-center text-base">Choose a payment method above to continue.</p>
+                )}
+              </div>
+
+              {/* Full-width row. PayPal's inline "Debit or Credit Card" form has a
+                  fixed ~360px width inside its iframe that we can't style, so on
+                  larger screens the whole PayPal area is zoomed to match the size
+                  of our own form fields. Phones already show it full width. */}
+              {selectedMethod?.provider === "paypal" && termsAccepted && (
+                <div className="w-full sm:[zoom:1.4]">
                   <PayPalScriptProvider options={paypalOptions}>
                     <PayPalButtons
                       disabled={submitting}
-                      style={{ layout: "vertical", color: "gold", shape: "pill", height: 55 }}
+                      style={{ layout: "vertical", color: "gold", shape: "pill", height: 45 }}
                       createOrder={() => {
                         setError(null);
                         return createPayPalOrder(selectedMethod.id, tickets);
@@ -905,16 +915,13 @@ export default function RegistrationForm({
                       onError={handlePaymentError}
                     />
                   </PayPalScriptProvider>
-                )}
-                {!selectedMethod && (
-                  <p className="self-center text-base">Choose a payment method above to continue.</p>
-                )}
-              </div>
+                </div>
+              )}
 
               <p className="text-base">
-                Questions before you pay?{" "}
+                Questions?{" "}
                 <a href={helpWhatsAppUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-(--brand-whatsapp) underline">
-                  Ask on WhatsApp
+                  email us
                 </a>
               </p>
             </>

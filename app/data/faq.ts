@@ -4,6 +4,7 @@
 // - Currency: PayPal charges SGD, Xendit (Indonesian methods) charges IDR.
 // - Group Pass is exactly 3 people; larger groups contact the team.
 // - Hotels: special rates are with our travel partner, Melali Bali DMC.
+// - Travel through the travel partner is optional (added Dec 2026).
 
 export type FaqItem = {
   question: string;
@@ -245,6 +246,14 @@ export const faqGroups: FaqGroup[] = [
         answer: [
           "Not at all. You are welcome to arrange your own accommodation according to your preferences and budget.",
         ],
+      },
+      {
+        question: "Do I have to book my travel through the official travel partner?",
+        answer: [
+          "No. Booking through our official travel partner, Melali Bali DMC, is entirely optional. You are welcome to arrange your own flights, accommodation, airport transfers and tours independently.",
+          "Melali Bali DMC is available for delegates who prefer to have their travel arrangements handled for them, including special conference rates at partner hotels.",
+        ],
+        travelPartner: true,
       },
       {
         question: "Do I need a visa to enter Indonesia?",

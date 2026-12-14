@@ -1,7 +1,6 @@
 export type PaymentMethodId =
   | "xendit-va"
   | "xendit-qris"
-  | "xendit-ewallet"
   | "xendit-card"
   | "paypal-account";
 
@@ -37,14 +36,6 @@ export const paymentMethods: PaymentMethod[] = [
     description: "Scan with any e-wallet or mobile banking app",
     currency: "IDR",
     badges: ["QRIS"],
-  },
-  {
-    id: "xendit-ewallet",
-    provider: "xendit",
-    label: "E-Wallet",
-    description: "OVO, DANA, ShopeePay, LinkAja (rate varies by wallet)",
-    currency: "IDR",
-    badges: ["OVO", "DANA", "ShopeePay", "LinkAja"],
   },
   {
     id: "xendit-card",

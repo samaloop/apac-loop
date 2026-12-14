@@ -31,14 +31,14 @@ const organizations = [
   },
 ];
 
-// Steering & Organising Committee. Add `photo` (square image in
+// Organising & Steering Committee. Add `photo` (square image in
 // /public/images/committee/) once we have it; until then the card shows initials.
-const committee: { name: string; credential?: string; role: string; photo?: string }[] = [
-  { name: "Ina Rizqie Amalia", credential: "MCC", role: "Conference Co-Chair", photo: "/images/committee/ina-rizqie-amalia.webp" },
-  { name: "M. Kurnia Siregar", credential: "MCC", role: "Conference Co-Chair", photo: "/images/committee/kurnia-siregar.webp" },
-  { name: "Suyin Ong", credential: "MCC", role: "APAC President", photo: "/images/committee/suyin-ong-2.webp" },
-  { name: "Irene Chia", credential: "PCC", role: "APAC Past President", photo: "/images/committee/irene-chia.webp" },
-  { name: "Lydia Goh", credential: "PCC", role: "Co-founder, APAC", photo: "/images/committee/lydia-goh.webp" },
+const committee: { name: string; credential?: string; roles: string[]; photo?: string }[] = [
+  { name: "Ina Rizqie Amalia", credential: "MCC", roles: ["Conference Co-Chair", "Co-founder, Loop Institute of Coaching"], photo: "/images/committee/ina-rizqie-amalia.webp" },
+  { name: "M. Kurnia Siregar", credential: "MCC", roles: ["Conference Co-Chair", "Co-founder, Loop Institute of Coaching"], photo: "/images/committee/kurnia-siregar.webp" },
+  { name: "Suyin Ong", credential: "MCC", roles: ["APAC President"], photo: "/images/committee/suyin-ong-2.webp" },
+  { name: "Irene Chia", credential: "PCC", roles: ["APAC Past President"], photo: "/images/committee/irene-chia.webp" },
+  { name: "Lydia Goh", credential: "PCC", roles: ["Co-founder, APAC"], photo: "/images/committee/lydia-goh.webp" },
 ];
 
 const initials = (name: string) =>
@@ -98,8 +98,8 @@ export default function AboutPage() {
 
       <section className="border-t border-[#b0b0b0] bg-(--brand-cream)">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-20">
-          <h2 className="text-4xl leading-tight tracking-[-0.05em] sm:text-6xl">
-            Steering &amp; <em className="font-bold text-(--brand-coral)">Organising Committee</em>
+          <h2 className="text-4xl font-bold leading-tight tracking-[-0.05em] sm:text-6xl">
+            Organising &amp; <em className="font-bold text-(--brand-coral)">Steering Committee</em>
           </h2>
           <ul className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
             {committee.map((member) => (
@@ -116,9 +116,11 @@ export default function AboutPage() {
                 <div className="flex flex-col gap-1">
                   <p className="text-lg font-bold leading-snug">
                     {member.name}
-                    {member.credential && <span className="font-semibold">, {member.credential}</span>}
+                    {member.credential && <>, {member.credential}</>}
                   </p>
-                  <p className="text-xs font-bold uppercase tracking-[0.08em] text-(--brand-coral)">{member.role}</p>
+                  {member.roles.map((role) => (
+                    <p key={role} className="text-xs font-bold uppercase tracking-[0.08em] text-(--brand-coral)">{role}</p>
+                  ))}
                 </div>
               </li>
             ))}
