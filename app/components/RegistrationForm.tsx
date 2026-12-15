@@ -38,10 +38,45 @@ type Attendee = {
   emergencyPhoneCountry: string;
   // Optional extras (editorial master, checkout step 2).
   jobTitle: string;
-  dietary: string;
+  // Dietary & special assistance (APAC_Bali_2027_Dietary_Registration.docx).
+  dietaryOptions: DietaryOption[];
+  // Required when "Food Allergies / Intolerances" or "Other" is ticked.
+  dietaryDetails: string;
+  accessibilityNeeded: "" | "no" | "yes";
+  // Required when accessibilityNeeded is "yes".
   accessibility: string;
+  additional: string;
   memberId: string;
 };
+
+// Dietary options, in the order of the dietary registration document.
+// "No Dietary Restrictions" can't be combined with any other option.
+const NO_DIETARY = "No Dietary Restrictions";
+const DIETARY_OPTIONS = [
+  NO_DIETARY,
+  "Halal",
+  "Vegetarian",
+  "Vegan",
+  "Jain Vegetarian",
+  "Gluten-Free",
+  "Dairy-Free",
+  "Kosher",
+  "Food Allergies / Intolerances",
+  "Other",
+] as const;
+type DietaryOption = (typeof DIETARY_OPTIONS)[number];
+// Ticking either of these asks the participant to specify.
+const DIETARY_NEEDS_DETAILS: DietaryOption[] = ["Food Allergies / Intolerances", "Other"];
+const needsDietaryDetails = (attendee: Attendee) =>
+  attendee.dietaryOptions.some((option) => DIETARY_NEEDS_DETAILS.includes(option));
+
+// Stored as one line in tickets.dietary_requirements, e.g.
+// "Halal, Food Allergies / Intolerances. Details: severe peanut allergy".
+function dietarySummary(attendee: Attendee): string {
+  const options = attendee.dietaryOptions.join(", ");
+  const details = needsDietaryDetails(attendee) ? attendee.dietaryDetails.trim() : "";
+  return details ? `${options}. Details: ${details}` : options;
+}
 
 // The design's three ticket options, mapped onto the existing pricing:
 // "member" is the member price for one person (Member ID required),
@@ -73,8 +108,11 @@ function emptyAttendee(): Attendee {
     emergencyPhone: "",
     emergencyPhoneCountry: DEFAULT_DIAL_COUNTRY,
     jobTitle: "",
-    dietary: "",
+    dietaryOptions: [],
+    dietaryDetails: "",
+    accessibilityNeeded: "",
     accessibility: "",
+    additional: "",
     memberId: "",
   };
 }
@@ -90,18 +128,27 @@ function dialCodeFor(countryCode: string): string {
 
 type FieldKey = Exclude<
   keyof Attendee,
-  "memberId" | "phoneCountry" | OptionalKey | "emergencyName" | "emergencyPhone" | "emergencyPhoneCountry"
+  | "memberId"
+  | "phoneCountry"
+  | "jobTitle"
+  | "emergencyName"
+  | "emergencyPhone"
+  | "emergencyPhoneCountry"
+  | "dietaryOptions"
+  | "dietaryDetails"
+  | "accessibilityNeeded"
+  | "accessibility"
+  | "additional"
 >;
 const EMERGENCY_NAME_LABEL = "Emergency contact name";
 const EMERGENCY_PHONE_LABEL = "Emergency contact phone";
-type OptionalKey = "jobTitle" | "dietary" | "accessibility";
+const DIETARY_LABEL = "Dietary requirements";
+const DIETARY_DETAILS_LABEL = "Dietary details";
+const ACCESSIBILITY_LABEL = "Accessibility & special assistance";
+const ACCESSIBILITY_DETAILS_LABEL = "Accessibility details";
 
-// Not required; shown under the required fields for every participant.
-const optionalFields: { key: OptionalKey; label: string; hint?: string; wide?: boolean }[] = [
-  { key: "jobTitle", label: "Job title / professional role" },
-  { key: "dietary", label: "Dietary requirements / food allergies", hint: "For example halal, vegetarian, vegan or allergies." },
-  { key: "accessibility", label: "Accessibility requirements", hint: "Anything that would help you take part fully.", wide: true },
-];
+// Attendee fields that hold plain text (everything except the dietary list).
+type TextKey = Exclude<keyof Attendee, "dietaryOptions">;
 
 const fields: { key: FieldKey; label: string; type: string; autoComplete: string }[] = [
   { key: "firstName", label: "First name", type: "text", autoComplete: "given-name" },
@@ -137,6 +184,7 @@ type TicketPayload = {
   jobTitle: string;
   dietary: string;
   accessibility: string;
+  additional: string;
   ticketType: string;
   isMember: boolean;
   memberId: string;
@@ -163,8 +211,14 @@ function toPayload(
     emergencyContactName: attendee.emergencyName.trim(),
     emergencyContactPhone: `+${dialCodeFor(attendee.emergencyPhoneCountry)} ${attendee.emergencyPhone.trim()}`,
     jobTitle: attendee.jobTitle.trim(),
-    dietary: attendee.dietary.trim(),
-    accessibility: attendee.accessibility.trim(),
+    dietary: dietarySummary(attendee),
+    accessibility:
+      attendee.accessibilityNeeded === "yes"
+        ? `Yes: ${attendee.accessibility.trim()}`
+        : attendee.accessibilityNeeded === "no"
+          ? "No"
+          : "",
+    additional: attendee.additional.trim(),
   }));
 }
 
@@ -218,6 +272,10 @@ function attendeeMissingFields(attendee: Attendee, kind: TicketKind, memberVerif
     .map(({ label }) => label);
   if (!attendee.emergencyName.trim()) missing.push(EMERGENCY_NAME_LABEL);
   if (attendee.emergencyPhone.replace(/\D/g, "").length < MIN_PHONE_DIGITS) missing.push(EMERGENCY_PHONE_LABEL);
+  if (attendee.dietaryOptions.length === 0) missing.push(DIETARY_LABEL);
+  if (needsDietaryDetails(attendee) && !attendee.dietaryDetails.trim()) missing.push(DIETARY_DETAILS_LABEL);
+  if (!attendee.accessibilityNeeded) missing.push(ACCESSIBILITY_LABEL);
+  if (attendee.accessibilityNeeded === "yes" && !attendee.accessibility.trim()) missing.push(ACCESSIBILITY_DETAILS_LABEL);
   if (kind === "member" && !memberVerified) {
     missing.push(MEMBERSHIP_LABEL);
   }
@@ -374,7 +432,11 @@ export default function RegistrationForm({
       const draft = JSON.parse(raw) as Draft;
       /* eslint-disable react-hooks/set-state-in-effect -- one-time restore from sessionStorage after a redirect */
       setKind(draft.kind);
-      setAttendees(draft.attendees.length > 0 ? draft.attendees : [emptyAttendee()]);
+      setAttendees(
+        draft.attendees.length > 0
+          ? draft.attendees.map((attendee) => ({ ...emptyAttendee(), ...attendee }))
+          : [emptyAttendee()]
+      );
       setConsent(draft.consent);
       setStep(draft.step);
       /* eslint-enable react-hooks/set-state-in-effect */
@@ -407,9 +469,25 @@ export default function RegistrationForm({
     });
   }
 
-  function updateAttendee(index: number, key: keyof Attendee, value: string) {
+  function updateAttendee(index: number, key: TextKey, value: string) {
     setAttendees((current) =>
       current.map((attendee, i) => (i === index ? { ...attendee, [key]: value } : attendee))
+    );
+  }
+
+  // "No Dietary Restrictions" clears the others, and any other option clears it.
+  function toggleDietary(index: number, option: DietaryOption) {
+    setAttendees((current) =>
+      current.map((attendee, i) => {
+        if (i !== index) return attendee;
+        const selected = attendee.dietaryOptions;
+        const next = selected.includes(option)
+          ? selected.filter((o) => o !== option)
+          : option === NO_DIETARY
+            ? [NO_DIETARY]
+            : [...selected.filter((o) => o !== NO_DIETARY), option];
+        return { ...attendee, dietaryOptions: DIETARY_OPTIONS.filter((o) => next.includes(o)) };
+      })
     );
   }
 
@@ -741,22 +819,130 @@ export default function RegistrationForm({
                           )}
                         </div>
                       )}
-                      {optionalFields.map(({ key, label, hint, wide }) => (
-                        <label key={key} className={`flex flex-col gap-3 ${wide ? "md:col-span-2" : ""}`}>
-                          <span className="text-lg font-bold sm:text-2xl">
-                            {label} <span className="text-base font-medium text-(--brand-text)">(optional)</span>
+                      <label className="flex flex-col gap-3">
+                        <span className="text-lg font-bold sm:text-2xl">
+                          Job title / professional role{" "}
+                          <span className="text-base font-medium text-(--brand-text)">(optional)</span>
+                        </span>
+                        <input
+                          type="text"
+                          value={attendee.jobTitle}
+                          onChange={(event) => updateAttendee(index, "jobTitle", event.target.value)}
+                          maxLength={120}
+                          autoComplete={index === 0 ? "organization-title" : "off"}
+                          className={inputClass}
+                        />
+                      </label>
+
+                      <div
+                        role="group"
+                        aria-labelledby={`dietary-label-${index}`}
+                        className={`flex flex-col gap-4 md:col-span-2 ${missing.includes(DIETARY_LABEL) ? "border-2 border-[#c22f2f] p-4" : ""}`}
+                      >
+                        <div className="flex flex-col gap-1">
+                          <span id={`dietary-label-${index}`} className="text-lg font-bold sm:text-2xl">
+                            {DIETARY_LABEL} *
                           </span>
-                          <input
-                            type="text"
-                            value={attendee[key]}
-                            onChange={(event) => updateAttendee(index, key, event.target.value)}
-                            maxLength={key === "jobTitle" ? 120 : 300}
-                            autoComplete={key === "jobTitle" && index === 0 ? "organization-title" : "off"}
-                            className={inputClass}
-                          />
-                          {hint && <span className="text-sm">{hint}</span>}
-                        </label>
-                      ))}
+                          <span className="text-sm">Please select all that apply.</span>
+                        </div>
+                        <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                          {DIETARY_OPTIONS.map((option) => (
+                            <label key={option} className="flex items-center gap-3 text-base sm:text-lg">
+                              <input
+                                type="checkbox"
+                                checked={attendee.dietaryOptions.includes(option)}
+                                onChange={() => toggleDietary(index, option)}
+                                className="h-6 w-6 shrink-0 accent-(--brand-blue)"
+                              />
+                              {option === "Other" ? "Other (please specify)" : option}
+                            </label>
+                          ))}
+                        </div>
+                        {needsDietaryDetails(attendee) && (
+                          <label className="flex flex-col gap-3">
+                            <span className="text-base font-bold sm:text-lg">
+                              Please specify your dietary requirements or food allergies. *
+                            </span>
+                            <input
+                              type="text"
+                              value={attendee.dietaryDetails}
+                              onChange={(event) => updateAttendee(index, "dietaryDetails", event.target.value)}
+                              maxLength={300}
+                              autoComplete="off"
+                              aria-invalid={missing.includes(DIETARY_DETAILS_LABEL)}
+                              className={`${inputClass} ${missing.includes(DIETARY_DETAILS_LABEL) ? "border-2 border-[#c22f2f]" : ""}`}
+                            />
+                            <span className="text-sm">
+                              Examples: severe peanut allergy, tree nut allergy, shellfish allergy, egg allergy, soy
+                              allergy, sesame allergy, wheat allergy, lactose intolerance or coeliac disease.
+                            </span>
+                          </label>
+                        )}
+                        <p className="bg-(--brand-tint) px-4 py-3 text-sm leading-6">
+                          Your comfort and well-being are important to us. We will make every reasonable effort to
+                          accommodate your dietary requirements in coordination with our conference venue. However, we
+                          cannot guarantee an allergen-free environment. If you have severe food allergies or specific
+                          medical dietary requirements, please inform our conference team in advance at{" "}
+                          <a href="mailto:info@apacconference2027.com" className="font-bold underline">
+                            info@apacconference2027.com
+                          </a>
+                          .
+                        </p>
+                      </div>
+
+                      <div
+                        role="radiogroup"
+                        aria-labelledby={`accessibility-label-${index}`}
+                        className={`flex flex-col gap-4 md:col-span-2 ${missing.includes(ACCESSIBILITY_LABEL) ? "border-2 border-[#c22f2f] p-4" : ""}`}
+                      >
+                        <span id={`accessibility-label-${index}`} className="text-lg font-bold sm:text-2xl">
+                          Do you have any accessibility requirements or require special assistance during the
+                          conference? *
+                        </span>
+                        <div className="flex flex-wrap gap-x-10 gap-y-3">
+                          {(["no", "yes"] as const).map((value) => (
+                            <label key={value} className="flex items-center gap-3 text-base sm:text-lg">
+                              <input
+                                type="radio"
+                                name={`accessibility-${index}`}
+                                checked={attendee.accessibilityNeeded === value}
+                                onChange={() => updateAttendee(index, "accessibilityNeeded", value)}
+                                className="h-6 w-6 shrink-0 accent-(--brand-blue)"
+                              />
+                              {value === "no" ? "No" : "Yes (please specify)"}
+                            </label>
+                          ))}
+                        </div>
+                        {attendee.accessibilityNeeded === "yes" && (
+                          <label className="flex flex-col gap-3">
+                            <span className="text-base font-bold sm:text-lg">Please share the relevant details. *</span>
+                            <input
+                              type="text"
+                              value={attendee.accessibility}
+                              onChange={(event) => updateAttendee(index, "accessibility", event.target.value)}
+                              maxLength={300}
+                              autoComplete="off"
+                              aria-invalid={missing.includes(ACCESSIBILITY_DETAILS_LABEL)}
+                              className={`${inputClass} ${missing.includes(ACCESSIBILITY_DETAILS_LABEL) ? "border-2 border-[#c22f2f]" : ""}`}
+                            />
+                          </label>
+                        )}
+                      </div>
+
+                      <label className="flex flex-col gap-3 md:col-span-2">
+                        <span className="text-lg font-bold sm:text-2xl">
+                          Is there anything else we should know to help make your conference experience more
+                          comfortable and enjoyable?{" "}
+                          <span className="text-base font-medium text-(--brand-text)">(optional)</span>
+                        </span>
+                        <textarea
+                          value={attendee.additional}
+                          onChange={(event) => updateAttendee(index, "additional", event.target.value)}
+                          maxLength={500}
+                          rows={3}
+                          className="w-full border border-(--brand-blue) bg-white px-4 py-3 text-base text-(--brand-ink) outline-none focus:border-2"
+                        />
+                      </label>
                     </div>
                   </fieldset>
                 );

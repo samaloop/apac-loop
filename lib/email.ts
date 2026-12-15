@@ -388,6 +388,7 @@ export type AdminNotificationAttendee = {
   jobTitle?: string | null;
   dietary?: string | null;
   accessibility?: string | null;
+  additional?: string | null;
   ticketCode: string;
   isMember: boolean;
   memberId: string | null;
@@ -442,6 +443,7 @@ export function buildAdminNotificationHtml({
                     ${attendee.jobTitle ? detailRow("Job title", escapeHtml(attendee.jobTitle)) : ""}
                     ${attendee.dietary ? detailRow("Dietary", escapeHtml(attendee.dietary)) : ""}
                     ${attendee.accessibility ? detailRow("Accessibility", escapeHtml(attendee.accessibility)) : ""}
+                    ${attendee.additional ? detailRow("Other notes", escapeHtml(attendee.additional)) : ""}
                     ${detailRow("Member", attendee.isMember ? `Yes · ${escapeHtml(attendee.memberId ?? "")}` : "No")}
                     ${detailRow("Ticket code", mono(attendee.ticketCode))}
                   </table>

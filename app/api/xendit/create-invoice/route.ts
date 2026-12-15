@@ -143,6 +143,7 @@ export async function POST(request: Request) {
       job_title: ticket.jobTitle?.trim() || null,
       dietary_requirements: ticket.dietary?.trim() || null,
       accessibility_requirements: ticket.accessibility?.trim() || null,
+      additional_requirements: ticket.additional?.trim() || null,
       ticket_type: ticket.ticketType!.trim(),
       is_member: Boolean(ticket.isMember),
       // The verified APAC member ID, never the one typed in the browser.

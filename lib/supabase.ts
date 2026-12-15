@@ -55,6 +55,7 @@ export type Ticket = {
   job_title: string | null;
   dietary_requirements: string | null;
   accessibility_requirements: string | null;
+  additional_requirements: string | null;
   ticket_type: string;
   is_member: boolean;
   member_id: string | null;

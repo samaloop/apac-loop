@@ -4,7 +4,7 @@
 // - Currency: PayPal charges SGD, Xendit (Indonesian methods) charges IDR.
 // - Group Pass is exactly 3 people; larger groups contact the team.
 // - Hotels: special rates are with our travel partner, Melali Bali DMC.
-// - Travel through the travel partner is optional (added Dec 2026).
+// - Venue & travel answers follow APAC_Bali_2027_Travel_FAQ.docx (Dec 2026).
 
 export type FaqItem = {
   question: string;
@@ -229,7 +229,8 @@ export const faqGroups: FaqGroup[] = [
         question: "How do I get to the conference venue?",
         answer: [
           "Bintang Bali Resort is conveniently located approximately 15–20 minutes by car from I Gusti Ngurah Rai International Airport (DPS).",
-          "You can easily reach the resort by airport taxi, hotel transfer or ride-hailing services such as Grab and Gojek. We recommend allowing additional travel time during peak traffic hours.",
+          "You can easily reach the resort by airport taxi, hotel transfer or ride-hailing services such as Grab. We recommend allowing additional travel time during peak traffic hours.",
+          "For added convenience, you may also arrange airport transfers directly with our recommended travel partner, Melali Bali DMC. All enquiries, bookings and payments must be made directly with the provider.",
         ],
         travelPartner: true,
       },
@@ -237,23 +238,16 @@ export const faqGroups: FaqGroup[] = [
         question: "Is there a recommended hotel?",
         answer: [
           "We recommend staying at Bintang Bali Resort, our official conference venue, for convenient access to conference activities and more opportunities to connect with fellow participants.",
-          "Special accommodation rates at Bintang Bali Resort and nearby partner hotels are available through our official travel partner, Melali Bali DMC.",
+          "You are welcome to book your accommodation directly with the hotel or through your preferred online hotel booking platform. Alternatively, our recommended travel partner, Melali Bali DMC, can assist you with accommodation options and hotel reservations.",
+          "All enquiries, bookings and payments should be handled directly with your chosen service provider and are subject to their respective terms and conditions.",
         ],
         travelPartner: true,
       },
       {
         question: "Do I have to stay at the conference hotel?",
         answer: [
-          "Not at all. You are welcome to arrange your own accommodation according to your preferences and budget.",
+          "Not at all. You are welcome to arrange your own accommodation according to your preferences and budget. You may book independently or seek assistance from Melali Bali DMC.",
         ],
-      },
-      {
-        question: "Do I have to book my travel through the official travel partner?",
-        answer: [
-          "No. Booking through our official travel partner, Melali Bali DMC, is entirely optional. You are welcome to arrange your own flights, accommodation, airport transfers and tours independently.",
-          "Melali Bali DMC is available for delegates who prefer to have their travel arrangements handled for them, including special conference rates at partner hotels.",
-        ],
-        travelPartner: true,
       },
       {
         question: "Do I need a visa to enter Indonesia?",
@@ -277,10 +271,27 @@ export const faqGroups: FaqGroup[] = [
       {
         question: "Can I extend my stay in Bali?",
         answer: [
-          "Absolutely! Take the opportunity to discover Bali's rich cultural heritage, beautiful beaches, breathtaking landscapes, local cuisine and warm hospitality before or after the conference.",
+          "Absolutely! Take the opportunity to discover Bali's rich cultural heritage, beautiful beaches, breathtaking landscapes, local cuisine and warm hospitality before or after the conference. You may explore independently or arrange your experience through Melali Bali DMC.",
           "Come for the conference. Stay for the experience.",
         ],
         travelPartner: true,
+      },
+      {
+        question: "Can I arrange tours and sightseeing experiences?",
+        answer: [
+          "Absolutely! Bali offers a wide range of tour operators to suit your interests and budget. As an option, you may also explore the services offered by our travel partner, Melali Bali DMC, for private or group tours, sightseeing and cultural experiences.",
+          "All services are optional and not included in your conference ticket. Enquiries, bookings and payments must be handled directly with your chosen service provider, subject to their respective terms and conditions. APAC assumes no responsibility for these arrangements or transactions.",
+        ],
+        travelPartner: true,
+      },
+      {
+        question: "Who is responsible for my travel bookings?",
+        answer: [
+          "You are free to make your own travel arrangements, whether through our travel partner, Melali Bali DMC, or any other service provider of your choice. All travel services are optional and separate from your conference registration.",
+          "All enquiries, bookings, payments, amendments, cancellations and refund requests must be handled directly with your chosen service provider and are subject to their respective terms and conditions.",
+          "Responsibility for all travel arrangements rests solely with the booking party and the respective service provider. APAC and the Conference Organising Committee are not responsible or liable for any transactions, service delivery, cancellations, refunds, losses or disputes arising from these arrangements.",
+          "We encourage you to review the service provider's terms and conditions carefully before confirming any booking or payment.",
+        ],
       },
       {
         question: "What should I wear to the conference?",

@@ -15,6 +15,7 @@ export type RegistrationFields = {
   jobTitle?: string;
   dietary?: string;
   accessibility?: string;
+  additional?: string;
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,8 +36,11 @@ const MAX_LENGTHS = {
   emergencyContactName: 120,
   emergencyContactPhone: 40,
   jobTitle: 120,
-  dietary: 300,
-  accessibility: 300,
+  // Ticked options plus up to 300 characters of details.
+  dietary: 500,
+  // "Yes: " plus up to 300 characters of details.
+  accessibility: 320,
+  additional: 500,
 } as const;
 
 // `anyTier` skips the "on sale today" check: used at PayPal capture, where the
@@ -58,7 +62,7 @@ export function validateRegistrationFields(fields: RegistrationFields, anyTier =
   if (emergencyContactName.length > MAX_LENGTHS.emergencyContactName) return `Emergency contact name must be ${MAX_LENGTHS.emergencyContactName} characters or fewer`;
   if (!emergencyContactPhone || emergencyContactPhone.replace(/\D/g, "").length < 7) return "Emergency contact phone is required";
   if (emergencyContactPhone.length > MAX_LENGTHS.emergencyContactPhone) return `Emergency contact phone must be ${MAX_LENGTHS.emergencyContactPhone} characters or fewer`;
-  for (const key of ["jobTitle", "dietary", "accessibility"] as const) {
+  for (const key of ["jobTitle", "dietary", "accessibility", "additional"] as const) {
     const value = fields[key];
     if (value !== undefined && typeof value !== "string") return "Invalid optional details";
     if (value && value.length > MAX_LENGTHS[key]) return `Optional details must be ${MAX_LENGTHS[key]} characters or fewer`;
