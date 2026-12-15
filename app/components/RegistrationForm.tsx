@@ -20,8 +20,9 @@ import {
   sgdToIDR,
   formatSGD,
 } from "@/app/data/pricing";
-import { contactEmailUrl, event } from "@/app/data/event";
+import { event } from "@/app/data/event";
 import { countries, DEFAULT_DIAL_COUNTRY } from "@/app/data/countries";
+import EmailLink from "@/app/components/EmailLink";
 
 type Attendee = {
   firstName: string;
@@ -636,9 +637,9 @@ export default function RegistrationForm({
                     <p className="text-lg font-bold">Group Pass for {GROUP_SIZE} people</p>
                     <p className="text-sm">
                       Bringing more people?{" "}
-                      <a href={contactEmailUrl} className="font-bold underline">
+                      <EmailLink className="font-bold underline">
                         Contact us
-                      </a>{" "}
+                      </EmailLink>{" "}
                       for group and corporate registration.
                     </p>
                   </div>
@@ -883,9 +884,9 @@ export default function RegistrationForm({
                           accommodate your dietary requirements in coordination with our conference venue. However, we
                           cannot guarantee an allergen-free environment. If you have severe food allergies or specific
                           medical dietary requirements, please inform our conference team in advance at{" "}
-                          <a href="mailto:info@apacconference2027.com" className="font-bold underline">
+                          <EmailLink className="font-bold underline">
                             info@apacconference2027.com
-                          </a>
+                          </EmailLink>
                           .
                         </p>
                       </div>
@@ -1106,9 +1107,9 @@ export default function RegistrationForm({
 
               <p className="text-base">
                 Questions?{" "}
-                <a href={contactEmailUrl} className="font-bold underline">
+                <EmailLink className="font-bold underline">
                   Email us at {event.email}
-                </a>
+                </EmailLink>
               </p>
             </>
           )}

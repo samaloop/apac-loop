@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { contactEmailUrl, event } from "@/app/data/event";
+import { event } from "@/app/data/event";
 import { venue } from "@/app/data/venue";
+import EmailLink from "@/app/components/EmailLink";
 
 // Editorial master, section 10. Privacy Notice is added once its text exists.
 const footerLinks = [
@@ -35,13 +36,13 @@ export default function Footer() {
                 {link.label}
               </Link>
             ))}
-            <a href={contactEmailUrl} className="py-1 hover:text-(--brand-yellow)">
+            <EmailLink className="py-1 hover:text-(--brand-yellow)">
               Contact
-            </a>
+            </EmailLink>
           </nav>
         </div>
         <div className="flex flex-col gap-4 text-sm text-(--brand-rule) sm:flex-row sm:items-center sm:justify-between">
-          {/* Loop logo is the same height as the APAC logo above. */}
+          {/* 20% shorter than the APAC logo: it is wider, so equal heights look bigger. */}
           <a
             href="https://www.loop-indonesia.com/"
             target="_blank"
@@ -49,7 +50,7 @@ export default function Footer() {
             className="flex items-center gap-4 transition-opacity hover:opacity-75"
           >
             <span>In Strategic Partnership With</span>
-            <Image src="/images/Logo-loop.webp" alt="Loop Institute of Coaching" width={235} height={80} className="h-16 w-auto sm:h-20" />
+            <Image src="/images/Logo-loop.webp" alt="Loop Institute of Coaching" width={188} height={64} className="h-[51px] w-auto sm:h-16" />
           </a>
           <p className="sm:text-right">© 2027 {event.organizer}. Conference information is subject to confirmation.</p>
         </div>

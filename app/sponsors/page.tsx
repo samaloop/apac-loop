@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PageHero from "../components/PageHero";
+import EmailLink from "@/app/components/EmailLink";
 
 export const metadata: Metadata = {
   title: "Sponsorship Partners | APAC Coaching Conference Bali 2027",
@@ -35,9 +36,6 @@ const levels = [
 
 // Partnership enquiries go to the partnership inbox, with a ready-made subject.
 const PARTNERSHIP_EMAIL = "partnership@apacconference2027.com";
-const mailto = (subject: string) => `mailto:${PARTNERSHIP_EMAIL}?subject=${encodeURIComponent(subject)}`;
-const becomePartnerUrl = mailto("Partnering with APAC Coaching Conference Bali 2027");
-const proposalUrl = mailto("Sponsorship proposal request: APAC Coaching Conference Bali 2027");
 
 const rings = (at: string, step: number, alpha: number) =>
   `repeating-radial-gradient(circle at ${at}, transparent 0 ${step - 1}px, rgb(255 255 255 / ${alpha}) ${step - 1}px ${step}px)`;
@@ -115,24 +113,26 @@ export default function SponsorsPage() {
             </p>
             <p className="text-lg">
               Email:{" "}
-              <a href={`mailto:${PARTNERSHIP_EMAIL}`} className="font-bold text-(--brand-yellow) underline underline-offset-4">
+              <EmailLink email={PARTNERSHIP_EMAIL} className="font-bold text-(--brand-yellow) underline underline-offset-4">
                 {PARTNERSHIP_EMAIL}
-              </a>
+              </EmailLink>
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row md:flex-col md:items-start">
-            <a
-              href={becomePartnerUrl}
+            <EmailLink
+              email={PARTNERSHIP_EMAIL}
+              subject="Partnering with APAC Coaching Conference Bali 2027"
               className="btn-yellow-on-dark flex h-14 items-center justify-center rounded-full bg-(--brand-yellow) px-10 text-base font-bold uppercase text-(--brand-ink)"
             >
               Become a sponsorship partner
-            </a>
-            <a
-              href={proposalUrl}
+            </EmailLink>
+            <EmailLink
+              email={PARTNERSHIP_EMAIL}
+              subject="Sponsorship proposal request: APAC Coaching Conference Bali 2027"
               className="flex h-14 items-center justify-center rounded-full border-2 border-white px-10 text-base font-bold uppercase transition-colors hover:bg-white hover:text-(--brand-ink)"
             >
               Request sponsorship proposal
-            </a>
+            </EmailLink>
           </div>
         </div>
       </section>

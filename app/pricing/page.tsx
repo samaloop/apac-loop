@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { contactEmailUrl } from "../data/event";
 import SectionHeading from "../components/SectionHeading";
+import EmailLink from "@/app/components/EmailLink";
 
 export const metadata: Metadata = {
   title: "Pricing | APAC Coaching Conference Bali 2027",
@@ -24,12 +24,11 @@ export default function PricingPage() {
             pricing go live.
           </p>
         </div>
-        <a
-          href={contactEmailUrl}
+        <EmailLink
           className="flex h-12 shrink-0 items-center justify-center rounded-full bg-accent px-8 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/90"
         >
           Get Updates
-        </a>
+        </EmailLink>
       </div>
     </div>
   );

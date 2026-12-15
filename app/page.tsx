@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { contactEmailUrl, event } from "./data/event";
+import { event } from "./data/event";
 import { pillars } from "./data/pillars";
 import { venue } from "./data/venue";
 import Countdown from "./components/Countdown";
@@ -16,6 +16,7 @@ import {
   tierStatus,
   type TierStatus,
 } from "./data/pricing";
+import EmailLink from "@/app/components/EmailLink";
 
 // Title above a row of the speaker lineup, with a rule either side.
 function SpeakerRowLabel({ children }: { children: React.ReactNode }) {
@@ -37,7 +38,7 @@ function SpeakerTile({ speaker, size }: { speaker: Speaker; size: "lg" | "sm" })
   const lg = size === "lg";
   const body = (
     <>
-      <div className="relative aspect-[4/5] overflow-hidden bg-slate-200">
+      <div className="relative aspect-[4/5] shrink-0 overflow-hidden bg-slate-200">
         <Image
           src={speaker.cardPhoto}
           alt={speaker.name}
@@ -51,7 +52,8 @@ function SpeakerTile({ speaker, size }: { speaker: Speaker; size: "lg" | "sm" })
           </span>
         )}
       </div>
-      <div className={`flex flex-col items-center justify-center text-center ${lg ? "h-16 px-2" : "h-14 px-1.5"}`}>
+      {/* Grows with the text; the row stretches every card to the tallest one. */}
+      <div className={`flex grow flex-col items-center justify-center gap-0.5 py-2 text-center ${lg ? "min-h-16 px-2" : "min-h-14 px-1.5"}`}>
         <p className={`font-bold leading-tight text-(--brand-coral) ${lg ? "text-xs" : "text-[11px]"}`}>
           {speaker.name}
           {speaker.credential && <span className="font-semibold">, {speaker.credential}</span>}
@@ -143,9 +145,9 @@ const faqs = [
       "No. The conference is exclusively an in-person experience, with all sessions conducted onsite at Bintang Bali Resort.",
   },
   {
-    question: "Is the Cultural Dinner included in my conference ticket?",
+    question: "What is included in my conference ticket?",
     answer:
-      "Yes! The APAC Cultural Dinner is included in all conference ticket categories at no additional cost.",
+      "Full access to the two-day onsite conference, the Conference Kit, lunches and refreshments, the APAC Cultural Dinner on 22 September 2027 and applicable Indonesian taxes.",
   },
 ];
 
@@ -172,14 +174,14 @@ function MysteryCard({ color, size = "sm" }: { color: MysteryColor; size?: "sm" 
   return (
     <div className={`flex flex-col overflow-hidden bg-white ${size === "lg" ? "w-36 sm:w-40" : "w-28 sm:w-32"}`}>
       <div
-        className={`flex aspect-[4/5] items-center justify-center ${colorClass[color]}`}
+        className={`flex aspect-[4/5] shrink-0 items-center justify-center ${colorClass[color]}`}
         style={{ backgroundImage: rings("50% 50%", 14, 0.35) }}
       >
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/50 text-2xl font-extrabold text-(--brand-ink)">
           ?
         </span>
       </div>
-      <div className={size === "lg" ? "h-16" : "h-14"} aria-hidden />
+      <div className={size === "lg" ? "min-h-16 grow" : "min-h-14 grow"} aria-hidden />
       <span className="sr-only">Speaker to be announced</span>
     </div>
   );
@@ -471,8 +473,8 @@ export default function Home() {
           <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <div className="relative aspect-[377/429] w-full max-w-sm bg-(--brand-night)">
               <Image
-                src="/images/design/two-days-roundtable.webp"
-                alt="Delegates in conversation around a round table"
+                src="/images/design/two-days-ballroom.webp"
+                alt="Conference delegates at round tables listening to a speaker on stage"
                 fill
                 sizes="(min-width: 768px) 384px, 100vw"
                 className="object-cover"
@@ -695,9 +697,9 @@ export default function Home() {
                 but transferable. The APAC Member rate is confirmed by logging in to your apacoaches.org
                 account. Bringing more than{" "}
                 {GROUP_MAX_SIZE} people?{" "}
-                <a href={contactEmailUrl} className="font-bold underline">
+                <EmailLink className="font-bold underline">
                   Contact us
-                </a>
+                </EmailLink>
                 .
               </p>
               <RegisterLink
@@ -762,13 +764,12 @@ export default function Home() {
               Read all FAQs
             </Link>
             <p className="mt-6 text-sm">Can’t find what you need?</p>
-            <a
-              href={contactEmailUrl}
+            <EmailLink
               className="link-arrow flex w-fit items-center gap-2 border-b-2 border-(--brand-ink) pb-1 text-sm font-bold text-(--brand-ink)"
             >
               Contact the conference team
               <span aria-hidden>→</span>
-            </a>
+            </EmailLink>
           </div>
           <div className="flex flex-col border-t border-(--brand-text)/60">
             {faqs.map((faq, i) => (
@@ -788,7 +789,7 @@ export default function Home() {
 
       {/* Closing call to action */}
       <section className="relative overflow-hidden bg-(--brand-blue) text-white">
-        <Image src="/images/design/cta-roundtable.webp" alt="" fill sizes="100vw" className="object-cover" />
+        <Image src="/images/design/cta-ballroom.webp" alt="" fill sizes="100vw" className="object-cover" />
         {/* Dark overlay so the white and yellow text stays readable on the photo. */}
         <div
           aria-hidden

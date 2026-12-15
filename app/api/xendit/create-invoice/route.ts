@@ -3,7 +3,7 @@ import { registrationOpen } from "@/app/data/registration";
 import { getSupabaseServerClient } from "@/lib/supabase";
 import { validateTickets, type RegistrationFields } from "@/lib/validation";
 import { getPaymentMethod, type PaymentMethodId } from "@/app/data/fees";
-import { currentTier, orderSubtotalSGD, secondsUntilPriceEnds, sgdToIDR } from "@/app/data/pricing";
+import { currentTier, orderSubtotalSGD, secondsUntilPriceEnds, sgdToIDR, salesPeriod } from "@/app/data/pricing";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { event } from "@/app/data/event";
 import { getSgdToIdrRate } from "@/lib/fx";
@@ -34,8 +34,10 @@ export async function POST(request: Request) {
   const limited = enforceRateLimit(request, "xendit-create", 10, 60_000);
   if (limited) return limited;
 
-  if (!registrationOpen) {
-    return Response.json({ error: "Registration is not open yet" }, { status: 403 });
+  const sales = salesPeriod();
+  if (!registrationOpen || sales !== "open") {
+    const error = sales === "after" ? "Registration has closed" : "Registration is not open yet";
+    return Response.json({ error }, { status: 403 });
   }
 
   const body = (await request.json()) as CreateInvoiceRequestBody;

@@ -1,6 +1,6 @@
 export const event = {
   name: "The Next Frontier",
-  tagline: "Asia Pacific Coaching Conference Bali 2027",
+  tagline: "Asia Pacific Coaching Conference 2027",
   organizer: "Asia Pacific Alliance of Coaches",
   date: "22–23 September 2027",
   // Opening time in Bali (WITA, UTC+8): the homepage countdown runs to this.
@@ -17,7 +17,3 @@ export const event = {
     "Practical takeaways for real-world coaching practice",
   ],
 };
-
-// Email link to the conference team: every "contact us" on the site uses this
-// (there is no conference WhatsApp line).
-export const contactEmailUrl = `mailto:${event.email}`;

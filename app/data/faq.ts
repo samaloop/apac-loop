@@ -210,7 +210,7 @@ export const faqGroups: FaqGroup[] = [
   },
   {
     id: "venue",
-    title: "Venue, Accommodation, Travel & Comfort",
+    title: "Venue, Accommodation & Travel",
     items: [
       {
         question: "Where will the conference take place?",
@@ -242,12 +242,6 @@ export const faqGroups: FaqGroup[] = [
           "All enquiries, bookings and payments should be handled directly with your chosen service provider and are subject to their respective terms and conditions.",
         ],
         travelPartner: true,
-      },
-      {
-        question: "Do I have to stay at the conference hotel?",
-        answer: [
-          "Not at all. You are welcome to arrange your own accommodation according to your preferences and budget. You may book independently or seek assistance from Melali Bali DMC.",
-        ],
       },
       {
         question: "Do I need a visa to enter Indonesia?",
@@ -363,10 +357,6 @@ export const faqGroups: FaqGroup[] = [
         answer: [
           "The Cultural Dinner will take place on Wednesday evening, 22 September 2027, following the first day of the conference.",
         ],
-      },
-      {
-        question: "Is the Cultural Dinner included in my conference ticket?",
-        answer: ["Yes! The APAC Cultural Dinner is included in all conference ticket categories at no additional cost."],
       },
       {
         question: "Can I participate in cultural sharing?",

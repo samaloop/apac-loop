@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import PageHero from "../components/PageHero";
 import { termsClosing, termsIntro, termsParts } from "../data/terms";
-import { contactEmailUrl } from "../data/event";
+import EmailLink from "@/app/components/EmailLink";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions | APAC Coaching Conference Bali 2027",
@@ -63,12 +63,11 @@ export default function TermsPage() {
                       </p>
                     ))}
                     {clause.contact && (
-                      <a
-                        href={contactEmailUrl}
+                      <EmailLink
                         className="link-arrow flex w-fit items-center gap-2 border-b-2 border-(--brand-ink) pb-0.5 text-sm font-bold"
                       >
                         Email our conference team <span aria-hidden>→</span>
-                      </a>
+                      </EmailLink>
                     )}
                   </div>
                 </article>

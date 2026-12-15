@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "../components/PageHero";
 import { faqGroups } from "../data/faq";
-import { contactEmailUrl, event } from "../data/event";
+import { event } from "../data/event";
 import { travelPartner } from "../data/venue";
+import EmailLink from "@/app/components/EmailLink";
 
 export const metadata: Metadata = {
   title: "Help & FAQ | APAC Coaching Conference Bali 2027",
@@ -81,12 +82,11 @@ export default function FaqPage() {
                       {(item.contact || item.travelPartner) && (
                         <div className="flex flex-wrap gap-x-6 gap-y-2 pt-1">
                           {item.contact && (
-                            <a
-                              href={contactEmailUrl}
+                            <EmailLink
                               className="link-arrow flex w-fit items-center gap-2 border-b-2 border-(--brand-ink) pb-0.5 text-sm font-bold"
                             >
                               Email our conference team <span aria-hidden>→</span>
-                            </a>
+                            </EmailLink>
                           )}
                           {item.travelPartner && (
                             <a
@@ -121,18 +121,17 @@ export default function FaqPage() {
             experience, our team will be happy to assist you.
           </p>
           <div className="mt-2 flex flex-wrap justify-center gap-3">
-            <a
-              href={contactEmailUrl}
+            <EmailLink
               className="btn-yellow-on-dark flex h-14 items-center rounded-full bg-(--brand-yellow) px-10 text-base font-bold uppercase text-(--brand-ink)"
             >
               Email us
-            </a>
+            </EmailLink>
           </div>
           <p className="text-base">
             Email:{" "}
-            <a href={contactEmailUrl} className="font-bold text-(--brand-yellow) underline underline-offset-4">
+            <EmailLink className="font-bold text-(--brand-yellow) underline underline-offset-4">
               {event.email}
-            </a>
+            </EmailLink>
           </p>
           <p className="pt-4 text-base text-white/80">
             We look forward to welcoming you to Bali for an inspiring and memorable experience at The Next

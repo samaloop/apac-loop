@@ -1,7 +1,7 @@
 import { createOrder } from "@/lib/paypal";
 import { registrationOpen } from "@/app/data/registration";
 import { getPaymentMethod } from "@/app/data/fees";
-import { orderSubtotalSGD } from "@/app/data/pricing";
+import { orderSubtotalSGD, salesPeriod } from "@/app/data/pricing";
 import { validateTickets, type RegistrationFields } from "@/lib/validation";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { checkMemberOrder } from "@/lib/apac";
@@ -10,8 +10,10 @@ export async function POST(request: Request) {
   const limited = enforceRateLimit(request, "paypal-create", 10, 60_000);
   if (limited) return limited;
 
-  if (!registrationOpen) {
-    return Response.json({ error: "Registration is not open yet" }, { status: 403 });
+  const sales = salesPeriod();
+  if (!registrationOpen || sales !== "open") {
+    const error = sales === "after" ? "Registration has closed" : "Registration is not open yet";
+    return Response.json({ error }, { status: 403 });
   }
 
   const body = (await request.json()) as {

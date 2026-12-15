@@ -24,8 +24,8 @@ export const pricingTiers: PricingTier[] = [
     id: "super-early-bird",
     name: "Super Early Bird",
     tagline: "Best value",
-    startDate: "2026-12-15",
-    endDate: "2027-01-30",
+    startDate: "2026-12-17",
+    endDate: "2027-01-31",
     memberPrice: 495,
     nonMemberPrice: 595,
     sku: "APAC-SEB-2027",
@@ -35,7 +35,7 @@ export const pricingTiers: PricingTier[] = [
     name: "Early Bird",
     tagline: "Plan ahead and save",
     startDate: "2027-02-01",
-    endDate: "2027-06-30",
+    endDate: "2027-05-31",
     memberPrice: 580,
     nonMemberPrice: 665,
     groupPricePerPerson: 605,
@@ -45,8 +45,8 @@ export const pricingTiers: PricingTier[] = [
     id: "regular",
     name: "Regular",
     tagline: "Last chance for Bali",
-    startDate: "2027-07-01",
-    endDate: "2027-09-17",
+    startDate: "2027-06-01",
+    endDate: "2027-09-15",
     memberPrice: 630,
     nonMemberPrice: 735,
     groupPricePerPerson: 660,
@@ -73,6 +73,13 @@ export const ticketInclusions = [
 const BALI_OFFSET = "+08:00";
 const startOf = (tier: PricingTier) => Date.parse(`${tier.startDate}T00:00:00${BALI_OFFSET}`);
 const endOf = (tier: PricingTier) => Date.parse(`${tier.endDate}T23:59:59${BALI_OFFSET}`);
+
+// Where today falls against the whole sale period (first tier's start to last
+// tier's end). Nothing can be bought outside it, even with registration on.
+export function salesPeriod(now: Date = new Date()): "before" | "open" | "after" {
+  if (now.getTime() < startOf(pricingTiers[0])) return "before";
+  return now.getTime() > endOf(pricingTiers[pricingTiers.length - 1]) ? "after" : "open";
+}
 
 export type TierStatus = "ended" | "on-sale" | "next" | "upcoming";
 
@@ -106,7 +113,7 @@ export function tierStatus(tier: PricingTier, now: Date = new Date()): TierStatu
   return "upcoming";
 }
 
-// "15 Dec 2026 – 30 Jan 2027"
+// "17 Dec 2026 – 31 Jan 2027"
 export function tierDateRange(tier: PricingTier): string {
   const fmt = (iso: string) =>
     new Date(`${iso}T12:00:00${BALI_OFFSET}`).toLocaleDateString("en-GB", {

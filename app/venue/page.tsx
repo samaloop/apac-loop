@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { contactEmailUrl, event } from "../data/event";
+import { event } from "../data/event";
 import { travelPartner, venue } from "../data/venue";
 import PageHero from "../components/PageHero";
 import RegisterLink from "@/app/components/RegisterLink";
+import EmailLink from "@/app/components/EmailLink";
 
 export const metadata: Metadata = {
   title: "Venue & Bali | APAC Coaching Conference Bali 2027",
@@ -217,12 +218,11 @@ export default function VenuePage() {
             >
               Register now
             </RegisterLink>
-            <a
-              href={contactEmailUrl}
+            <EmailLink
               className="flex h-12 items-center rounded-full border-2 border-(--brand-ink) px-7 text-sm font-bold uppercase transition-colors hover:bg-(--brand-ink) hover:text-white"
             >
               Contact our team
-            </a>
+            </EmailLink>
           </div>
         </div>
       </section>

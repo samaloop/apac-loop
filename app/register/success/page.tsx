@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { contactEmailUrl, event } from "../../data/event";
+import { event } from "../../data/event";
 import PageHero from "../../components/PageHero";
+import EmailLink from "@/app/components/EmailLink";
 
 export const metadata: Metadata = {
   title: "You're registered | APAC Coaching Conference Bali 2027",
@@ -23,9 +24,9 @@ export default function RegisterSuccessPage() {
         <p>Your confirmation includes a QR code. Bring it, printed or on your phone, to check in at the venue.</p>
         <p>
           Paid but no confirmation yet? Check your spam or junk folder first, then contact our conference team at{" "}
-          <a href={contactEmailUrl} className="font-bold underline">
+          <EmailLink className="font-bold underline">
             {event.email}
-          </a>{" "}
+          </EmailLink>{" "}
           with your registration details and proof of payment.
         </p>
         <div className="flex flex-wrap gap-4">
