@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "../components/PageHero";
 import { faqGroups } from "../data/faq";
-import { contactEmailUrl, event, helpWhatsAppUrl } from "../data/event";
+import { contactEmailUrl, event } from "../data/event";
 import { travelPartner } from "../data/venue";
 
 export const metadata: Metadata = {
@@ -126,14 +126,6 @@ export default function FaqPage() {
               className="btn-yellow-on-dark flex h-14 items-center rounded-full bg-(--brand-yellow) px-10 text-base font-bold uppercase text-(--brand-ink)"
             >
               Email us
-            </a>
-            <a
-              href={helpWhatsAppUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-14 items-center rounded-full border-2 border-white px-10 text-base font-bold uppercase transition-colors hover:bg-white hover:text-(--brand-ink)"
-            >
-              WhatsApp our team
             </a>
           </div>
           <p className="text-base">

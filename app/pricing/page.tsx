@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { event } from "../data/event";
+import { contactEmailUrl } from "../data/event";
 import SectionHeading from "../components/SectionHeading";
 
 export const metadata: Metadata = {
@@ -25,9 +25,7 @@ export default function PricingPage() {
           </p>
         </div>
         <a
-          href={`https://wa.me/${event.whatsapp}`}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={contactEmailUrl}
           className="flex h-12 shrink-0 items-center justify-center rounded-full bg-accent px-8 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/90"
         >
           Get Updates

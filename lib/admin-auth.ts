@@ -18,3 +18,16 @@ export function isAdminRequest(request: Request): boolean {
 export function unauthorizedResponse() {
   return Response.json({ error: "Unauthorized" }, { status: 401 });
 }
+
+// Check-in desk access (/admin/checkin): door staff use CHECKIN_SECRET so they
+// never need the full ADMIN_SECRET; the admin secret also works.
+export function isCheckinRequest(request: Request): boolean {
+  const received = request.headers.get("x-checkin-key");
+  if (!received) return false;
+  return [process.env.CHECKIN_SECRET, process.env.ADMIN_SECRET].some((expected) => {
+    if (!expected) return false;
+    const a = Buffer.from(expected);
+    const b = Buffer.from(received);
+    return a.length === b.length && timingSafeEqual(a, b);
+  });
+}

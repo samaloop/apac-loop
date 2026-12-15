@@ -20,7 +20,7 @@ import {
   sgdToIDR,
   formatSGD,
 } from "@/app/data/pricing";
-import { contactEmailUrl, event, helpWhatsAppUrl } from "@/app/data/event";
+import { contactEmailUrl, event } from "@/app/data/event";
 import { countries, DEFAULT_DIAL_COUNTRY } from "@/app/data/countries";
 
 type Attendee = {
@@ -292,7 +292,7 @@ const MEMBER_MESSAGES: Record<string, { ok: boolean; text: string }> = {
   used: { ok: false, text: "This APAC membership has already been used to register." },
   expired: { ok: false, text: "The confirmation took too long or was already used. Please confirm your membership again." },
   invalid: { ok: false, text: "We couldn't confirm your membership. Please try again from this page." },
-  error: { ok: false, text: "Membership confirmation is unavailable right now. Please try again later or contact us on WhatsApp." },
+  error: { ok: false, text: "Membership confirmation is unavailable right now. Please try again later or email us at info@apacconference2027.com." },
 };
 
 // The form is saved here before leaving for apacoaches.org and restored on return.
@@ -1106,8 +1106,8 @@ export default function RegistrationForm({
 
               <p className="text-base">
                 Questions?{" "}
-                <a href={helpWhatsAppUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-(--brand-whatsapp) underline">
-                  email us
+                <a href={contactEmailUrl} className="font-bold underline">
+                  Email us at {event.email}
                 </a>
               </p>
             </>

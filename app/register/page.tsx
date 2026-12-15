@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import PageHero from "../components/PageHero";
 import RegistrationForm from "../components/RegistrationForm";
 import { registrationOpen, REGISTRATION_CLOSED_LABEL } from "../data/registration";
-import { helpWhatsAppUrl } from "../data/event";
+import { contactEmailUrl, event } from "../data/event";
 import { getSgdToIdrRate } from "@/lib/fx";
 import { cookies } from "next/headers";
 import { VERIFICATION_COOKIE, getMemberVerification, type MemberVerification } from "@/lib/apac";
@@ -56,8 +56,8 @@ export default async function RegisterPage() {
             <p className="text-2xl font-bold sm:text-3xl">{REGISTRATION_CLOSED_LABEL}</p>
             <p className="text-base sm:text-lg">
               Questions in the meantime?{" "}
-              <a href={helpWhatsAppUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">
-                Ask us on WhatsApp
+              <a href={contactEmailUrl} className="font-bold underline">
+                Email us at {event.email}
               </a>
               .
             </p>

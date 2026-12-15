@@ -8,9 +8,6 @@ export const event = {
   location: "Bali, Indonesia",
   description:
     "Inspiring People. Transforming Systems. Shaping Society.",
-  // TODO: placeholder — replace with the real support WhatsApp number
-  // (international format, digits only, no "+" or leading 0) once confirmed.
-  whatsapp: "6280000000000",
   // Conference team inbox (registration, payment, travel and general help).
   email: "info@apacconference2027.com",
   highlights: [
@@ -21,16 +18,6 @@ export const event = {
   ],
 };
 
-// "Help" across the site (navbar, footer, FAQ, registration) opens a
-// WhatsApp chat with the conference team, as the design's prototype links.
-export const helpWhatsAppUrl = `https://wa.me/${event.whatsapp}?text=${encodeURIComponent(
-  "Hi, I have a question about APAC Coaching Conference Bali 2027."
-)}`;
-
-export const email = `https://wa.me/${event.whatsapp}?text=${encodeURIComponent(
- "Hi, I have a question about APAC Coaching Conference Bali 2027."
-)}`;
-
-
-// Email link to the conference team.
+// Email link to the conference team: every "contact us" on the site uses this
+// (there is no conference WhatsApp line).
 export const contactEmailUrl = `mailto:${event.email}`;
