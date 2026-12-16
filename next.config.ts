@@ -14,7 +14,8 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   // Don't leak full URLs (query strings, paths) to other sites via Referer.
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // We use none of these device APIs — deny them to every origin.
+  // Deny these device APIs to every origin. The check-in scanner is the one
+  // page that needs the camera; headers() below allows it there only.
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
 ];
 
@@ -28,7 +29,16 @@ const nextConfig: NextConfig = {
     qualities: [90],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // When two rules set the same header, the last one wins.
+      {
+        source: "/admin/checkin",
+        headers: [
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), interest-cohort=()" },
+        ],
+      },
+    ];
   },
 };
 

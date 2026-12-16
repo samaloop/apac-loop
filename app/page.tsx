@@ -76,18 +76,9 @@ function SpeakerTile({ speaker, size }: { speaker: Speaker; size: "lg" | "sm" })
   );
 }
 
-type MysteryColor = "yellow" | "coral" | "teal" | "lilac";
+type CardColor = "yellow" | "coral" | "teal" | "lilac";
 
-// The keynote row holds 4 cards; "coming soon" cards fill what speakers leave.
-const KEYNOTE_ROW_SLOTS = 4;
-const mysteryFirstRow = ["teal", "lilac", "coral", "yellow"] as const;
-
-const mysteryGrid = [
-  "yellow", "coral", "teal", "lilac", "yellow", "teal",
-  "coral", "yellow", "teal", "lilac", "coral", "lilac",
-] as const;
-
-const pillarColors: MysteryColor[] = ["coral", "teal", "yellow"];
+const pillarColors: CardColor[] = ["coral", "teal", "yellow"];
 
 const days = [
   {
@@ -151,7 +142,7 @@ const faqs = [
   },
 ];
 
-const colorClass: Record<MysteryColor, string> = {
+const colorClass: Record<CardColor, string> = {
   yellow: "bg-(--brand-yellow)",
   coral: "bg-(--brand-coral)",
   teal: "bg-(--brand-teal)",
@@ -167,23 +158,6 @@ function Eyebrow({ children, className = "" }: { children: React.ReactNode; clas
     <p className={`text-xs font-bold uppercase tracking-[0.12em] sm:text-sm ${className}`}>
       {children}
     </p>
-  );
-}
-
-function MysteryCard({ color, size = "sm" }: { color: MysteryColor; size?: "sm" | "lg" }) {
-  return (
-    <div className={`flex flex-col overflow-hidden bg-white ${size === "lg" ? "w-36 sm:w-40" : "w-28 sm:w-32"}`}>
-      <div
-        className={`flex aspect-[4/5] shrink-0 items-center justify-center ${colorClass[color]}`}
-        style={{ backgroundImage: rings("50% 50%", 14, 0.35) }}
-      >
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/50 text-2xl font-extrabold text-(--brand-ink)">
-          ?
-        </span>
-      </div>
-      <div className={size === "lg" ? "min-h-16 grow" : "min-h-14 grow"} aria-hidden />
-      <span className="sr-only">Speaker to be announced</span>
-    </div>
   );
 }
 
@@ -236,7 +210,10 @@ export default function Home() {
         </div>
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pt-20 pb-6 sm:pt-24 sm:pb-20">
           <Image src="/images/logo_apac.webp" alt="APAC" width={140} height={79} className="h-14 w-auto self-start sm:h-20" />
-          <p className="text-lg font-bold sm:text-2xl">{event.tagline}</p>
+          <p className="text-lg font-bold leading-snug sm:text-2xl sm:leading-snug">
+            <span className="block">{event.organizer}</span>
+            <span className="block">Conference, Bali - Indonesia</span>
+          </p>
           <h1 className="max-w-3xl text-5xl font-extrabold uppercase leading-[1.02] tracking-tight sm:text-7xl lg:text-8xl">
             {heroTitleLead && <span className="block">{heroTitleLead}</span>}
             <span
@@ -267,10 +244,10 @@ export default function Home() {
                 <path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11Z" />
                 <circle cx="12" cy="10" r="2.5" />
               </svg>
-              {venue.name}, {event.location}
+              {venue.name}, {event.city}
             </span>
           </div>
-          <p className="max-w-2xl text-lg font-semibold sm:pl-14 sm:text-xl">
+          <p className="text-balance text-lg font-semibold sm:whitespace-nowrap sm:pl-14 sm:text-base md:text-xl">
             Where Coaching Meets Leadership and Human Transformation.
           </p>
           <div className="flex flex-wrap gap-3 sm:pl-14">
@@ -386,26 +363,25 @@ export default function Home() {
               {mainSpeakers.map((speaker) => (
                 <SpeakerTile key={speaker.slug} speaker={speaker} size="lg" />
               ))}
-              {mysteryFirstRow.slice(0, Math.max(0, KEYNOTE_ROW_SLOTS - mainSpeakers.length)).map((color, i) => (
-                <MysteryCard key={`first-${i}`} color={color} size="lg" />
-              ))}
             </div>
           </div>
 
           <div className="flex w-full flex-col items-center gap-6">
-            <SpeakerRowLabel>Breakout speakers &amp; facilitators</SpeakerRowLabel>
-            <div className="grid grid-cols-3 gap-4 sm:grid-cols-6 sm:gap-8">
+            <SpeakerRowLabel>Breakout room speakers</SpeakerRowLabel>
+            <div className="flex flex-wrap justify-center gap-4 sm:gap-8">
               {featuredSpeakers.map((speaker) => (
                 <SpeakerTile key={speaker.slug} speaker={speaker} size="sm" />
               ))}
-              {mysteryGrid.slice(featuredSpeakers.length).map((color, i) => (
-                <MysteryCard key={i} color={color} />
-              ))}
             </div>
           </div>
-          <p className="text-center text-sm italic text-white/75">
-            Our speaker lineup will be announced progressively.
-          </p>
+          <div className="flex flex-col gap-2 text-center">
+            <p className="text-balance text-3xl font-extrabold tracking-tight text-(--brand-yellow) sm:text-4xl">
+              More inspiring voices to come.
+            </p>
+            <p className="text-balance text-lg text-white sm:text-xl">
+              Stay tuned as we unveil more speakers and exciting sessions.
+            </p>
+          </div>
         </div>
       </section>
 

@@ -26,7 +26,7 @@ export default function Footer() {
               {event.tagline}
               <br />
               <span className="text-base font-semibold normal-case text-white/85 sm:text-lg">
-                {event.date} · {venue.name}, {event.location}
+                {event.date} · {venue.name}, {event.city}
               </span>
             </p>
           </div>

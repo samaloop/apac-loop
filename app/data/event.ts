@@ -6,6 +6,8 @@ export const event = {
   // Opening time in Bali (WITA, UTC+8): the homepage countdown runs to this.
   startsAt: "2027-09-22T09:00:00+08:00",
   location: "Bali, Indonesia",
+  // Short form, next to the venue name.
+  city: "Bali",
   description:
     "Inspiring People. Transforming Systems. Shaping Society.",
   // Conference team inbox (registration, payment, travel and general help).
