@@ -8,6 +8,7 @@ import { registrationOpen, REGISTRATION_CLOSED_LABEL } from "../data/registratio
 import { event } from "../data/event";
 import { getSgdToIdrRate } from "@/lib/fx";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { VERIFICATION_COOKIE, getMemberVerification, type MemberVerification } from "@/lib/apac";
 import EmailLink from "@/app/components/EmailLink";
 
@@ -29,6 +30,10 @@ export const metadata: Metadata = {
 };
 
 export default async function RegisterPage() {
+  // Always render per request. Cookies are only read while sales are open, so a
+  // build made before the opening date would otherwise save a static "opens
+  // soon" page that can't refresh itself once sales open.
+  await connection();
   // Same cached rate the Xendit route charges with, so the shown IDR total matches.
   const { rate: idrRate } = await getSgdToIdrRate();
   const sales = salesPeriod();
