@@ -3,6 +3,7 @@ import Link from "next/link";
 import { event } from "../../data/event";
 import PageHero from "../../components/PageHero";
 import EmailLink from "@/app/components/EmailLink";
+import PurchaseTracker from "@/app/components/PurchaseTracker";
 
 export const metadata: Metadata = {
   title: "You're registered | APAC Coaching Conference Bali 2027",
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 export default function RegisterSuccessPage() {
   return (
     <div className="flex flex-col bg-(--brand-cream) text-(--brand-ink)">
+      <PurchaseTracker />
       <PageHero
         eyebrow="You’re registered"
         eyebrowClassName="text-white"

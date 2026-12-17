@@ -3,6 +3,7 @@ import Link from "next/link";
 import { event } from "@/app/data/event";
 import { venue } from "@/app/data/venue";
 import EmailLink from "@/app/components/EmailLink";
+import { CookieSettingsButton } from "@/app/components/CookieNotice";
 
 // Editorial master, section 10. Privacy Notice is added once its text exists.
 const footerLinks = [
@@ -39,6 +40,7 @@ export default function Footer() {
             <EmailLink className="py-1 hover:text-(--brand-yellow)">
               Contact
             </EmailLink>
+            <CookieSettingsButton className="cursor-pointer py-1 uppercase hover:text-(--brand-yellow)" />
           </nav>
         </div>
         <div className="flex flex-col gap-4 text-sm text-(--brand-rule) sm:flex-row sm:items-center sm:justify-between">
