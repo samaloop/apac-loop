@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import CookieNotice from "./components/CookieNotice";
 import "./globals.css";
 
 // The redesign's one typeface, site-wide (regular to extra bold, plus the
@@ -32,7 +31,6 @@ export default function RootLayout({
         <Navbar />
         <main className="flex flex-1 flex-col">{children}</main>
         <Footer />
-        <CookieNotice />
       </body>
     </html>
   );

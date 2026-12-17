@@ -26,7 +26,7 @@ const organizations = [
     body: [
       "Established in 2009 by Ina Rizqie Amalia, MCC, and Kurnia Siregar, MCC, Loop Institute of Coaching is one of the pioneers in advancing professional coaching and building coaching cultures in Indonesia.",
       "Through its ICF-accredited coaching education programmes (Level 1, Level 2 and Continuing Coach Education), executive coaching and leadership development initiatives, Loop has supported hundreds of organisations and reached more than 31,000 programme participants.",
-      "As the Official Strategic Local Partner of the Asia Pacific Coaching Conference Bali 2027, Loop shares APAC’s commitment to advancing coaching, developing people and creating meaningful impact across borders.",
+      "As the Official Strategic Local Partner of the APAC Coaching Conference Bali 2027, Loop shares APAC’s commitment to advancing coaching, developing people and creating meaningful impact across borders.",
     ],
   },
 ];

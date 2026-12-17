@@ -210,10 +210,7 @@ export default function Home() {
         </div>
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pt-20 pb-6 sm:pt-24 sm:pb-20">
           <Image src="/images/logo_apac.webp" alt="APAC" width={140} height={79} className="h-14 w-auto self-start sm:h-20" />
-          <p className="text-lg font-bold leading-snug sm:text-2xl sm:leading-snug">
-            <span className="block">{event.organizer}</span>
-            <span className="block">Conference, Bali - Indonesia</span>
-          </p>
+          <p className="text-lg font-bold sm:text-2xl">{event.tagline}</p>
           <h1 className="max-w-3xl text-5xl font-extrabold uppercase leading-[1.02] tracking-tight sm:text-7xl lg:text-8xl">
             {heroTitleLead && <span className="block">{heroTitleLead}</span>}
             <span
@@ -244,7 +241,7 @@ export default function Home() {
                 <path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11Z" />
                 <circle cx="12" cy="10" r="2.5" />
               </svg>
-              {venue.name}, {event.city}
+              {venue.name}, {event.location}
             </span>
           </div>
           <p className="text-balance text-lg font-semibold sm:whitespace-nowrap sm:pl-14 sm:text-base md:text-xl">
