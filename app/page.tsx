@@ -161,10 +161,20 @@ function Eyebrow({ children, className = "" }: { children: React.ReactNode; clas
   );
 }
 
-function Photo({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
+function Photo({
+  src,
+  alt,
+  className = "",
+  sizes = "(min-width: 768px) 33vw, 50vw",
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  sizes?: string;
+}) {
   return (
     <div className={`relative overflow-hidden ${className}`}>
-      <Image src={src} alt={alt} fill sizes="(min-width: 768px) 33vw, 50vw" className="object-cover" />
+      <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />
     </div>
   );
 }
@@ -527,7 +537,11 @@ export default function Home() {
             </p>
           </div>
           <div className="grid h-[32rem] grid-cols-2 grid-rows-2 gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
-            <Photo src="/images/design/venue-garden-pond.webp" alt="Lily pond in the resort's tropical gardens" className="row-span-2" />
+            <Photo src="/images/design/venue-pool-sunset.webp" alt="Swimming pool with a Balinese gate and palm trees at sunset at Bintang Bali Resort"
+              className="row-span-2"
+              // A landscape photo in a tall slot: the slot's height decides the size needed.
+              sizes="(min-width: 768px) 40vw, 100vw"
+            />
             <Photo src="/images/design/venue-pool.webp" alt="Resort pool with a Balinese pavilion and palm trees" />
             <Photo src="/images/design/venue-beach-dining.webp" alt="Beachfront dining deck at sunset" className="hidden md:block md:row-span-2" />
             <Photo src="/images/design/venue-beach.webp" alt="Beach loungers and umbrellas by the sea" />
