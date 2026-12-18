@@ -23,6 +23,7 @@ import {
 import { event } from "@/app/data/event";
 import { countries, DEFAULT_DIAL_COUNTRY } from "@/app/data/countries";
 import EmailLink from "@/app/components/EmailLink";
+import { trackCheckout } from "@/lib/analytics";
 
 type Attendee = {
   firstName: string;
@@ -542,7 +543,12 @@ export default function RegistrationForm({
           acceptedTerms: true,
         }),
       });
-      const result = (await response.json()) as { invoiceUrl?: string; error?: string; idrRate?: number };
+      const result = (await response.json()) as {
+        invoiceUrl?: string;
+        invoiceId?: string;
+        error?: string;
+        idrRate?: number;
+      };
       if (response.status === 409 && result.error === "rate_changed" && result.idrRate) {
         setRate(result.idrRate);
         setError("The exchange rate was just updated. Please review the new total and pay again.");
@@ -554,6 +560,7 @@ export default function RegistrationForm({
         setXenditLoading(false);
         return;
       }
+      trackCheckout("xendit", result.invoiceId ?? "", tickets);
       window.location.assign(result.invoiceUrl);
     } catch {
       setError("Something went wrong starting Xendit payment. Please try again.");
@@ -1094,9 +1101,11 @@ export default function RegistrationForm({
                     <PayPalButtons
                       disabled={submitting}
                       style={{ layout: "vertical", color: "gold", shape: "pill", height: 45 }}
-                      createOrder={() => {
+                      createOrder={async () => {
                         setError(null);
-                        return createPayPalOrder(selectedMethod.id, tickets);
+                        const orderID = await createPayPalOrder(selectedMethod.id, tickets);
+                        trackCheckout("paypal", orderID, tickets);
+                        return orderID;
                       }}
                       onApprove={(data) => capturePayment(data.orderID)}
                       onError={handlePaymentError}

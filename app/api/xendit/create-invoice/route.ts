@@ -158,5 +158,5 @@ export async function POST(request: Request) {
     return Response.json({ error: "Failed to start payment" }, { status: 500 });
   }
 
-  return Response.json({ invoiceUrl: invoice.invoiceUrl });
+  return Response.json({ invoiceUrl: invoice.invoiceUrl, invoiceId: invoice.id });
 }
