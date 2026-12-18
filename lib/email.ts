@@ -322,7 +322,7 @@ export function buildTicketEmailHtml({ name, email, ticketCode, category, receip
         <tr>
           <td class="px" style="background-color:${C.night}; padding:24px 40px;">
             <p style="margin:0 0 4px 0; font-size:13px; font-weight:700; color:#ffffff;">${escapeHtml(event.organizer)} (APAC)</p>
-            <p style="margin:0 0 10px 0; font-size:12px; color:#c9d3e3;">Local Strategic Partner: Loop Institute of Coaching</p>
+            <p style="margin:0 0 10px 0; font-size:12px; color:#c9d3e3;">Official Local Strategic Partner: Loop Institute of Coaching</p>
             <p style="margin:0; font-size:12px; line-height:1.6; color:#c9d3e3;"><a href="${SITE_URL}" style="color:${C.yellow}; text-decoration:underline;">${escapeHtml(siteLabel)}</a> &nbsp;|&nbsp; <a href="mailto:${escapeHtml(event.email)}" style="color:${C.yellow}; text-decoration:underline;">${escapeHtml(event.email)}</a></p>
           </td>
         </tr>`;

@@ -49,7 +49,7 @@ export default function Footer() {
             rel="noopener noreferrer"
             className="flex items-center gap-4 transition-opacity hover:opacity-75"
           >
-            <span>Local Strategic Partner</span>
+            <span>Official Local Strategic Partner</span>
             <Image src="/images/Logo-loop.webp" alt="Loop Institute of Coaching" width={188} height={64} className="h-[51px] w-auto sm:h-16" />
           </a>
           <p className="sm:text-right">© 2027 {event.organizer}. Conference information is subject to confirmation.</p>
