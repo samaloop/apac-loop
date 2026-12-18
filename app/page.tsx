@@ -279,7 +279,7 @@ export default function Home() {
             </a>
             <span className="hidden h-8 w-px bg-white/50 sm:block" aria-hidden />
             <a href="https://www.loop-indonesia.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-xs transition-opacity hover:opacity-75">
-              <span className="text-white/80">In Strategic Partnership With</span>
+              <span className="text-white/80">Local Strategic Partner</span>
               <Image src="/images/Logo-loop.webp" alt="Loop Institute of Coaching" width={200} height={68} className="h-11 w-auto sm:h-12" />
             </a>
           </div>

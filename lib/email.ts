@@ -278,7 +278,9 @@ export function buildTicketEmailHtml({ name, email, ticketCode, category, receip
                     ${infoRow("Payment date", escapeHtml(formatPaymentDate(receipt.paidAt)))}
                     ${infoRow(
                       "Total amount paid",
-                      `<span style="font-size:18px; font-weight:700;">${escapeHtml(formatMoney(receipt.amount, receipt.currency))}</span>${
+                      Number(receipt.amount) === 0
+                        ? `<span style="font-size:18px; font-weight:700;">Complimentary</span>`
+                        : `<span style="font-size:18px; font-weight:700;">${escapeHtml(formatMoney(receipt.amount, receipt.currency))}</span>${
                         otherCurrencyLine(receipt)
                           ? `<br /><span style="font-size:13px; font-weight:600; color:${C.text};">${escapeHtml(otherCurrencyLine(receipt))}</span>`
                           : ""
@@ -320,7 +322,7 @@ export function buildTicketEmailHtml({ name, email, ticketCode, category, receip
         <tr>
           <td class="px" style="background-color:${C.night}; padding:24px 40px;">
             <p style="margin:0 0 4px 0; font-size:13px; font-weight:700; color:#ffffff;">${escapeHtml(event.organizer)} (APAC)</p>
-            <p style="margin:0 0 10px 0; font-size:12px; color:#c9d3e3;">In partnership with Loop Institute of Coaching</p>
+            <p style="margin:0 0 10px 0; font-size:12px; color:#c9d3e3;">Local Strategic Partner: Loop Institute of Coaching</p>
             <p style="margin:0; font-size:12px; line-height:1.6; color:#c9d3e3;"><a href="${SITE_URL}" style="color:${C.yellow}; text-decoration:underline;">${escapeHtml(siteLabel)}</a> &nbsp;|&nbsp; <a href="mailto:${escapeHtml(event.email)}" style="color:${C.yellow}; text-decoration:underline;">${escapeHtml(event.email)}</a></p>
           </td>
         </tr>`;
@@ -370,7 +372,9 @@ export async function sendTicketEmail({ to, ...details }: TicketEmailArgs) {
 }
 
 export type AdminNotificationOrder = {
-  provider: "paypal" | "xendit";
+  provider: "paypal" | "xendit" | "manual";
+  // Team note, shown on manual registrations.
+  note?: string | null;
   amount: string | number;
   currency: string;
   paymentReference: string;
@@ -418,7 +422,7 @@ export function buildAdminNotificationHtml({
   order: AdminNotificationOrder;
   attendees: AdminNotificationAttendee[];
 }) {
-  const providerLabel = order.provider === "paypal" ? "PayPal" : "Xendit";
+  const providerLabel = { paypal: "PayPal", xendit: "Xendit", manual: "manual" }[order.provider];
   const mono = (value: string) =>
     `<span style="font-family:${MONO}; font-size:13px;">${escapeHtml(value)}</span>`;
 
@@ -467,6 +471,7 @@ export function buildAdminNotificationHtml({
                     ${detailRow("Tickets", `${order.quantity} ticket${order.quantity > 1 ? "s" : ""}`)}
                     ${detailRow("Provider", providerLabel)}
                     ${detailRow("Payment ref", mono(order.paymentReference))}
+                    ${order.note ? detailRow("Note", escapeHtml(order.note)) : ""}
                   </table>
                 </td>
               </tr>

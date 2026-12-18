@@ -23,6 +23,13 @@ import {
 import { event } from "@/app/data/event";
 import { countries, DEFAULT_DIAL_COUNTRY } from "@/app/data/countries";
 import EmailLink from "@/app/components/EmailLink";
+import {
+  DIETARY_NEEDS_DETAILS,
+  DIETARY_OPTIONS,
+  dietaryText,
+  toggleDietaryOption,
+  type DietaryOption,
+} from "@/app/data/dietary";
 import { trackCheckout } from "@/lib/analytics";
 
 type Attendee = {
@@ -51,33 +58,11 @@ type Attendee = {
   memberId: string;
 };
 
-// Dietary options, in the order of the dietary registration document.
-// "No Dietary Restrictions" can't be combined with any other option.
-const NO_DIETARY = "No Dietary Restrictions";
-const DIETARY_OPTIONS = [
-  NO_DIETARY,
-  "Halal",
-  "Vegetarian",
-  "Vegan",
-  "Jain Vegetarian",
-  "Gluten-Free",
-  "Dairy-Free",
-  "Kosher",
-  "Food Allergies / Intolerances",
-  "Other",
-] as const;
-type DietaryOption = (typeof DIETARY_OPTIONS)[number];
-// Ticking either of these asks the participant to specify.
-const DIETARY_NEEDS_DETAILS: DietaryOption[] = ["Food Allergies / Intolerances", "Other"];
 const needsDietaryDetails = (attendee: Attendee) =>
   attendee.dietaryOptions.some((option) => DIETARY_NEEDS_DETAILS.includes(option));
 
-// Stored as one line in tickets.dietary_requirements, e.g.
-// "Halal, Food Allergies / Intolerances. Details: severe peanut allergy".
 function dietarySummary(attendee: Attendee): string {
-  const options = attendee.dietaryOptions.join(", ");
-  const details = needsDietaryDetails(attendee) ? attendee.dietaryDetails.trim() : "";
-  return details ? `${options}. Details: ${details}` : options;
+  return dietaryText(attendee.dietaryOptions, attendee.dietaryDetails);
 }
 
 // The design's three ticket options, mapped onto the existing pricing:
@@ -482,13 +467,7 @@ export default function RegistrationForm({
     setAttendees((current) =>
       current.map((attendee, i) => {
         if (i !== index) return attendee;
-        const selected = attendee.dietaryOptions;
-        const next = selected.includes(option)
-          ? selected.filter((o) => o !== option)
-          : option === NO_DIETARY
-            ? [NO_DIETARY]
-            : [...selected.filter((o) => o !== NO_DIETARY), option];
-        return { ...attendee, dietaryOptions: DIETARY_OPTIONS.filter((o) => next.includes(o)) };
+        return { ...attendee, dietaryOptions: toggleDietaryOption(attendee.dietaryOptions, option) };
       })
     );
   }

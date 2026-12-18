@@ -20,7 +20,7 @@ export type Order = {
   quantity: number;
   amount: string;
   currency: string;
-  payment_provider: "paypal" | "xendit";
+  payment_provider: "paypal" | "xendit" | "manual";
   payment_status: "pending" | "paid" | "refunded";
   payment_reference: string;
   // Left from the removed promo code feature; always null / 0 now.
@@ -39,6 +39,8 @@ export type Order = {
   net_amount: string | null;
   settlement_status: string | null;
   amount_mismatch: boolean;
+  // Team note on manual registrations (/admin/manualloop).
+  admin_note: string | null;
 };
 
 export type Ticket = {
