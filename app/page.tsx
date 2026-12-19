@@ -660,6 +660,24 @@ export default function Home() {
             })}
           </div>
 
+          {/* Membership nudge: non-members can join APAC to get the member rate. */}
+          <div className="-mt-4 flex flex-col gap-5 border-2 border-(--brand-ink) bg-(--brand-cream) px-6 py-6 text-(--brand-ink) sm:flex-row sm:items-center sm:justify-between md:px-8">
+            <div className="flex flex-col gap-1">
+              <p className="text-xl font-bold tracking-tight">Not an APAC Member yet?</p>
+              <p className="text-sm leading-6 text-(--brand-text)">
+                Join APAC to enjoy exclusive conference rates and year-round membership benefits.
+              </p>
+            </div>
+            <a
+              href="https://apacoaches.org/join-us/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-outline flex h-12 shrink-0 items-center justify-center rounded-full border-2 border-(--brand-ink) bg-(--brand-ink) px-8 text-sm font-bold uppercase text-white"
+            >
+              Join APAC
+            </a>
+          </div>
+
           {/* What every pass includes + register */}
           <div className="grid gap-10 md:grid-cols-[1.4fr_1fr] md:items-end">
             <div className="flex flex-col gap-4">
