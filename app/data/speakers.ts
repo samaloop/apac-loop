@@ -266,6 +266,38 @@ export const speakers: Speaker[] = [
       photo: { src: "/images/speakers/sandy-chen.webp", width: 400, height: 400 },
     },
   },
+  {
+    slug: "leon-vanderpol",
+    name: "Leon VanderPol",
+    role: "Founder, Center for Transformational Coaching",
+    tier: "featured",
+    cardPhoto: "/images/design/speaker-leon-vanderpol-headshot-2.webp",
+    profile: {
+      headline: "Founder, Center for Transformational Coaching · Author of A Shift in Being",
+      intro: "Internationally recognized leader, teacher and author in transformational coaching and conscious living.",
+      bio: [
+        "Leon VanderPol is an internationally recognized leader, teacher, and author in the field of transformational coaching and conscious living. As the Founder of the Center for Transformational Coaching at Uversa Institute, he has supported thousands of people around the world in awakening to their deepest potential. His bestselling book, A Shift in Being, is available in multiple languages and continues to expand his work to new audiences every day.",
+        "With decades of experience in the realms of personal, interpersonal, and leadership transformation, Leon’s work centers on the evolution of human consciousness—on what becomes possible when we move beyond surface-level engagement with life, beyond the limits of our conditioning and the driving impulses of the ego-mind, and into a more expansive experience of our higher nature. In this state of awareness, we are invited to explore the edges of our existence and discover what becomes possible.",
+        "Today, Leon helps individuals and leaders across the globe step into new paradigms of personal experience. To find out more, visit him at leonvanderpol.com and uversa.org.",
+      ],
+      facts: [
+        { value: "Thousands", label: "of people supported around the world" },
+        { value: "Bestseller", label: "A Shift in Being, available in multiple languages" },
+        { value: "Decades", label: "of experience in personal, interpersonal and leadership transformation" },
+      ],
+      focus: [
+        "Transformational coaching",
+        "Conscious living",
+        "Leadership transformation",
+        "Evolution of human consciousness",
+      ],
+      photo: { src: "/images/speakers/leon-vanderpol.webp", width: 1024, height: 1280 },
+      links: [
+        { label: "Visit leonvanderpol.com", href: "https://leonvanderpol.com" },
+        { label: "Visit uversa.org", href: "https://uversa.org" },
+      ],
+    },
+  },
 ];
 
 export function getSpeaker(slug: string): Speaker | undefined {
