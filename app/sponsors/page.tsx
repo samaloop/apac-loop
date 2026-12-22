@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/data/seo";
 import PageHero from "../components/PageHero";
 import EmailLink from "@/app/components/EmailLink";
 
-export const metadata: Metadata = {
-  title: "Sponsorship Partners | APAC Coaching Conference Bali 2027",
+export const metadata: Metadata = pageMetadata({
+  path: "/sponsors",
+  title: "Sponsorship Partners",
   description:
-    "Partner with APAC Coaching Conference Bali 2027 and connect with a specialist international audience of coaches, leaders, HR and L&D professionals and changemakers.",
-};
+    "Partner with APAC Coaching Conference 2027 in Bali and connect with a specialist international audience of coaches, leaders, HR and L&D professionals and changemakers.",
+});
 
 // Editorial master, section 07. Package amounts and benefits are published
 // only once approved, so the levels show their descriptions alone.

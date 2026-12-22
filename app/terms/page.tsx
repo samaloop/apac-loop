@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/data/seo";
 import PageHero from "../components/PageHero";
 import { termsClosing, termsIntro, termsParts } from "../data/terms";
 import EmailLink from "@/app/components/EmailLink";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions | APAC Coaching Conference Bali 2027",
-  description: "Registration Terms & Conditions for APAC Coaching Conference Bali 2027.",
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/terms",
+  title: "Terms & Conditions",
+  description:
+    "Registration Terms & Conditions for APAC Coaching Conference 2027.",
+});
 
 export default function TermsPage() {
   // Clauses are numbered within each part, as in the editorial master.

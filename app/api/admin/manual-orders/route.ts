@@ -3,13 +3,15 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { getSupabaseServerClient } from "@/lib/supabase";
 import { sendAdminNotification, sendTicketEmail, receiptNumberFor } from "@/lib/email";
 import { validateRegistrationFields, type RegistrationFields } from "@/lib/validation";
-import { getPricingTier, ticketCategoryLabel } from "@/app/data/pricing";
+import { currentTier } from "@/app/data/pricing";
 import { getSgdToIdrRate } from "@/lib/fx";
 
 // Admin-only (/admin/manualloop): saves tickets paid outside the website, e.g. by
 // bank transfer or cash, as a paid order with the amount the team received.
 // POST { check: true }   only checks the admin password
-// POST { requestId, tickets, amount, currency, paidOn, method, reference?, note?, sendEmail }
+// POST { requestId, tickets, category, amount, currency, paidOn, method, reference?, note?, groupLabel?, sendEmail }
+// `category` is the ticket category typed by the team (manual deals don't follow
+// the price list); the sale period stored is the one on the payment date.
 // Needs supabase/migrations/20261218000000_orders_manual.sql.
 
 const MAX_TICKETS = 50;
@@ -21,6 +23,7 @@ type ManualOrderBody = {
   check?: boolean;
   requestId?: unknown;
   tickets?: RegistrationFields[];
+  category?: unknown;
   amount?: unknown;
   currency?: unknown;
   paidOn?: unknown;
@@ -32,31 +35,30 @@ type ManualOrderBody = {
 };
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+// The sale period on sale on the payment day (kept for reports; not shown).
+const saleTierOn = (paidOn: string) => currentTier(new Date(`${paidOn}T12:00:00+08:00`)).id;
 
 function validate(body: ManualOrderBody): string | null {
   if (!/^[0-9a-f-]{36}$/.test(text(body.requestId))) return "Invalid request. Reload the page and try again.";
   const tickets = body.tickets;
   if (!Array.isArray(tickets) || tickets.length === 0) return "Add at least one participant.";
   if (tickets.length > MAX_TICKETS) return `A maximum of ${MAX_TICKETS} participants can be added at once.`;
+  if (!text(body.category)) return "Enter the ticket category.";
+  if (text(body.category).length > 100) return "The ticket category must be 100 characters or fewer.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text(body.paidOn)) || Number.isNaN(Date.parse(text(body.paidOn)))) {
+    return "Enter the payment date.";
+  }
+  const ticketType = saleTierOn(text(body.paidOn));
   for (let i = 0; i < tickets.length; i++) {
-    // Any sale period may be chosen: a transfer can be for an earlier price.
-    const error = validateRegistrationFields(tickets[i], true);
+    const error = validateRegistrationFields({ ...tickets[i], ticketType }, true);
     if (error) return `Participant ${i + 1}: ${error}`;
   }
-  const first = tickets[0];
-  if (tickets.some((t) => t.ticketType !== first.ticketType || Boolean(t.isMember) !== Boolean(first.isMember))) {
-    return "All participants must have the same ticket type.";
-  }
-  if (!getPricingTier(first.ticketType ?? "")) return "Choose a sale period.";
   const amount = Number(body.amount);
   if (typeof body.amount !== "number" || !Number.isFinite(amount) || amount < 0) return "Enter the amount paid.";
   if (!CURRENCIES.includes(body.currency as (typeof CURRENCIES)[number])) return "Choose IDR or SGD.";
   if (body.currency === "IDR" && !Number.isInteger(amount)) return "IDR amounts have no decimals.";
   if (Math.round(amount * 100) !== amount * 100) return "Use at most 2 decimals.";
   if (amount > 1_000_000_000) return "That amount is too large.";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text(body.paidOn)) || Number.isNaN(Date.parse(text(body.paidOn)))) {
-    return "Enter the payment date.";
-  }
   if (!METHODS.includes(body.method as (typeof METHODS)[number])) return "Choose how it was paid.";
   if (text(body.reference).length > MAX_TEXT || text(body.note).length > MAX_TEXT) {
     return `Reference and note must be ${MAX_TEXT} characters or fewer.`;
@@ -133,7 +135,7 @@ export async function POST(request: Request) {
     return Response.json({ error: message }, { status: 500 });
   }
 
-  const memberIdFor = (ticket: Required<RegistrationFields>) => (ticket.isMember ? ticket.memberId.trim() : null);
+  const memberIdFor = (ticket: Required<RegistrationFields>) => ticket.memberId?.trim() || null;
   const { data: inserted, error: ticketsError } = await supabase
     .from("tickets")
     .insert(
@@ -150,8 +152,9 @@ export async function POST(request: Request) {
         dietary_requirements: ticket.dietary?.trim() || null,
         accessibility_requirements: ticket.accessibility?.trim() || null,
         additional_requirements: ticket.additional?.trim() || null,
-        ticket_type: ticket.ticketType.trim(),
-        is_member: Boolean(ticket.isMember),
+        ticket_type: saleTierOn(text(body.paidOn)),
+        ticket_category: text(body.category),
+        is_member: Boolean(ticket.memberId?.trim()),
         member_id: memberIdFor(ticket),
         group_label: text(body.groupLabel) || null,
       }))
@@ -183,7 +186,7 @@ export async function POST(request: Request) {
           to: ticket.email,
           name: ticket.full_name,
           ticketCode: ticket.ticket_code,
-          category: ticketCategoryLabel(ticket.ticket_type, ticket.is_member, inserted.length),
+          category: text(body.category),
           receipt,
         })
       )
@@ -221,7 +224,7 @@ export async function POST(request: Request) {
       accessibility: ticket.accessibility?.trim() || null,
       additional: ticket.additional?.trim() || null,
       ticketCode: inserted[index]?.ticket_code ?? "unknown",
-      isMember: Boolean(ticket.isMember),
+      isMember: Boolean(memberIdFor(ticket)),
       memberId: memberIdFor(ticket),
     })),
   });

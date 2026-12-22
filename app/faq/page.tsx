@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/data/seo";
 import Link from "next/link";
 import PageHero from "../components/PageHero";
 import { faqGroups } from "../data/faq";
@@ -6,11 +7,12 @@ import { event } from "../data/event";
 import { travelPartner } from "../data/venue";
 import EmailLink from "@/app/components/EmailLink";
 
-export const metadata: Metadata = {
-  title: "Help & FAQ | APAC Coaching Conference Bali 2027",
+export const metadata: Metadata = pageMetadata({
+  path: "/faq",
+  title: "Help & FAQ",
   description:
     "Answers about the conference, tickets and payment, venue and travel, and the APAC Cultural Dinner at Bintang Bali Resort, 22–23 September 2027.",
-};
+});
 
 const groupColors = ["bg-(--brand-coral)", "bg-(--brand-teal)", "bg-(--brand-yellow)", "bg-(--brand-lilac)"];
 

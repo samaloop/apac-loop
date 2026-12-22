@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/data/seo";
 import Link from "next/link";
 import { event } from "../../data/event";
 import PageHero from "../../components/PageHero";
 import EmailLink from "@/app/components/EmailLink";
 import PurchaseTracker from "@/app/components/PurchaseTracker";
 
-export const metadata: Metadata = {
-  title: "You're registered | APAC Coaching Conference Bali 2027",
-  description: "Registration confirmed for APAC Coaching Conference Bali 2027.",
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/register/success",
+  title: "You're registered",
+  description:
+    "Registration confirmed for APAC Coaching Conference 2027.",
+  noIndex: true,
+});
 
 export default function RegisterSuccessPage() {
   return (

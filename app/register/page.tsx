@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/data/seo";
 import Link from "next/link";
 import { Suspense } from "react";
 import PageHero from "../components/PageHero";
@@ -24,10 +25,12 @@ async function loadMemberVerification(): Promise<MemberVerification | null> {
   }
 }
 
-export const metadata: Metadata = {
-  title: "Register | APAC Coaching Conference Bali 2027",
-  description: "Register for APAC Coaching Conference Bali 2027.",
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/register",
+  title: "Register",
+  description:
+    "Register for APAC Coaching Conference 2027 at Bintang Bali Resort, Bali, 22–23 September 2027. APAC member and non-member tickets, with secure online payment.",
+});
 
 export default async function RegisterPage() {
   // Always render per request. Cookies are only read while sales are open, so a

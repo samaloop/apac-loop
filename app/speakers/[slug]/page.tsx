@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/data/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,11 +21,14 @@ export async function generateMetadata({ params }: PageProps<"/speakers/[slug]">
   const { slug } = await params;
   const speaker = getSpeaker(slug);
   if (!speaker?.profile) return {};
-  return {
-    title: `${speaker.name} | Speakers | ${event.tagline}`,
+  const { photo } = speaker.profile;
+  return pageMetadata({
+    path: `/speakers/${speaker.slug}`,
+    title: `${speaker.name} | Speakers`,
     description: `${speaker.name}, ${speaker.profile.headline}. ${speaker.profile.intro}`,
-    openGraph: { images: [speaker.profile.photo.src] },
-  };
+    // A .jpg copy sits next to each photo: WhatsApp and LinkedIn don't always show .webp.
+    image: { url: photo.src.replace(/\.(webp|png)$/, ".jpg"), width: photo.width, height: photo.height, alt: speaker.name },
+  });
 }
 
 export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug]">) {

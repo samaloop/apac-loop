@@ -19,6 +19,7 @@ type TicketRow = {
   email: string;
   company: string;
   ticket_type: string;
+  ticket_category: string | null;
   is_member: boolean;
   dietary_requirements: string | null;
   accessibility_requirements: string | null;
@@ -27,7 +28,7 @@ type TicketRow = {
 };
 
 const TICKET_COLUMNS =
-  "id, order_id, ticket_code, full_name, email, company, ticket_type, is_member, dietary_requirements, accessibility_requirements, additional_requirements, checked_in_at";
+  "id, order_id, ticket_code, full_name, email, company, ticket_type, ticket_category, is_member, dietary_requirements, accessibility_requirements, additional_requirements, checked_in_at";
 
 type Supabase = ReturnType<typeof getSupabaseServerClient>;
 
@@ -47,7 +48,7 @@ function present(ticket: TicketRow, orderSize: number) {
     name: ticket.full_name,
     email: ticket.email,
     company: ticket.company,
-    category: ticketCategoryLabel(ticket.ticket_type, ticket.is_member, orderSize),
+    category: ticket.ticket_category || ticketCategoryLabel(ticket.ticket_type, ticket.is_member, orderSize),
     dietary: ticket.dietary_requirements,
     accessibility: ticket.accessibility_requirements,
     additional: ticket.additional_requirements,

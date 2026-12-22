@@ -11,7 +11,7 @@ import {
   toggleDietaryOption,
   type DietaryOption,
 } from "@/app/data/dietary";
-import { currentTier, formatSGD, orderSubtotalSGD, pricingTiers, ticketCategoryLabel, tierDateRange } from "@/app/data/pricing";
+import { currentTier, ticketCategoryLabel } from "@/app/data/pricing";
 
 // The admin password is kept for this browser tab only.
 const KEY_STORAGE = "apac-admin-key";
@@ -82,7 +82,7 @@ const digits = (value: string) => value.replace(/\D/g, "").length;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // What's still missing for one participant (same rules as the registration form).
-function missingFor(p: Participant, isMember: boolean): string[] {
+function missingFor(p: Participant): string[] {
   const missing: string[] = [];
   if (!p.firstName.trim()) missing.push("first name");
   if (!p.lastName.trim()) missing.push("last name");
@@ -92,7 +92,6 @@ function missingFor(p: Participant, isMember: boolean): string[] {
   if (!p.company.trim()) missing.push("organisation");
   if (!p.emergencyName.trim()) missing.push("emergency contact name");
   if (digits(p.emergencyPhone) < 6) missing.push("emergency contact phone");
-  if (isMember && !p.memberId.trim()) missing.push("APAC member ID");
   if (p.dietaryOptions.length === 0) missing.push("dietary requirements");
   if (p.dietaryOptions.some((o) => DIETARY_NEEDS_DETAILS.includes(o)) && !p.dietaryDetails.trim()) {
     missing.push("dietary details");
@@ -172,8 +171,8 @@ export default function ManualRegistration() {
   const [keyInput, setKeyInput] = useState("");
   const [keyError, setKeyError] = useState("");
 
-  const [tierId, setTierId] = useState(() => currentTier().id);
-  const [isMember, setIsMember] = useState(false);
+  // Free text: manual deals don't follow the website's price list.
+  const [category, setCategory] = useState(() => ticketCategoryLabel(currentTier().id, false, 1));
   const [people, setPeople] = useState<Participant[]>([emptyParticipant()]);
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState<"IDR" | "SGD">("IDR");
@@ -240,18 +239,15 @@ export default function ManualRegistration() {
     accessibility:
       p.accessibilityNeeded === "yes" ? `Yes: ${p.accessibility.trim()}` : p.accessibilityNeeded === "no" ? "No" : "",
     additional: p.additional.trim(),
-    ticketType: tierId,
-    isMember,
-    memberId: isMember ? p.memberId.trim() : "",
+    isMember: Boolean(p.memberId.trim()),
+    memberId: p.memberId.trim(),
   }));
 
-  const category = ticketCategoryLabel(tierId, isMember, people.length);
-  const listPriceSGD = orderSubtotalSGD(tickets);
   const amountNumber = amount.trim() === "" ? NaN : Number(amount.replace(/,/g, ""));
   const amountValid = Number.isFinite(amountNumber) && amountNumber >= 0;
   const isFree = amountValid && amountNumber === 0;
-  const missing = people.map((p) => missingFor(p, isMember));
-  const formValid = missing.every((m) => m.length === 0) && amountValid && (!isFree || freeConfirmed) && Boolean(paidOn);
+  const missing = people.map((p) => missingFor(p));
+  const formValid = missing.every((m) => m.length === 0) && Boolean(category.trim()) && amountValid && (!isFree || freeConfirmed) && Boolean(paidOn);
 
   async function save() {
     setError("");
@@ -266,6 +262,7 @@ export default function ManualRegistration() {
         {
           requestId,
           tickets,
+          category,
           amount: amountNumber,
           currency,
           paidOn,
@@ -421,24 +418,14 @@ export default function ManualRegistration() {
       <section className="flex flex-col gap-4 border-2 border-(--brand-blue) bg-white p-5">
         <h2 className="text-xl font-bold">1. Ticket</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Sale period">
-            <select value={tierId} onChange={(e) => setTierId(e.target.value)} className={fieldClass}>
-              {pricingTiers.map((tier) => (
-                <option key={tier.id} value={tier.id}>
-                  {tier.name} ({tierDateRange(tier)})
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Ticket type">
-            <select
-              value={isMember ? "member" : "general"}
-              onChange={(e) => setIsMember(e.target.value === "member")}
+          <Field label="Ticket category * (shown on the ticket email)" wide>
+            <input
+              value={category}
+              maxLength={100}
+              onChange={(e) => setCategory(e.target.value)}
+              placeholder="e.g. Super Early Bird · Group of 10"
               className={fieldClass}
-            >
-              <option value="general">Non-Member</option>
-              <option value="member">APAC Member</option>
-            </select>
+            />
           </Field>
           <Field label="Group / Remarks (optional)" wide>
             <input
@@ -450,10 +437,7 @@ export default function ManualRegistration() {
             />
           </Field>
         </div>
-        <p className="text-sm">
-          Ticket category: <span className="font-bold">{category}</span> · List price {formatSGD(listPriceSGD)} for{" "}
-          {people.length} participant{people.length > 1 ? "s" : ""}.
-        </p>
+        {showErrors && !category.trim() && <p className="text-sm font-bold text-[#c22f2f]">Enter the ticket category.</p>}
       </section>
 
       <section className="flex flex-col gap-4">
@@ -521,11 +505,9 @@ export default function ManualRegistration() {
                   onCountry={(v) => update(index, { emergencyPhoneCountry: v })}
                   onNumber={(v) => update(index, { emergencyPhone: v })}
                 />
-                {isMember && (
-                  <Field label="APAC member ID *">
-                    <input value={p.memberId} onChange={(e) => update(index, { memberId: e.target.value })} className={fieldClass} />
-                  </Field>
-                )}
+                <Field label="APAC member ID (optional)">
+                  <input value={p.memberId} onChange={(e) => update(index, { memberId: e.target.value })} className={fieldClass} />
+                </Field>
                 <Field label="Job title / professional role (optional)">
                   <input value={p.jobTitle} onChange={(e) => update(index, { jobTitle: e.target.value })} className={fieldClass} />
                 </Field>

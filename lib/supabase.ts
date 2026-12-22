@@ -67,4 +67,6 @@ export type Ticket = {
   created_at: string;
   // Admin tag, e.g. "G10-A" (supabase/migrations/20261221000000_manual_import.sql).
   group_label: string | null;
+  // Custom category from manual registrations; overrides the sale period label.
+  ticket_category: string | null;
 };

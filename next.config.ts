@@ -28,6 +28,13 @@ const nextConfig: NextConfig = {
     // one allowed value, every <Image> uses it without a per-image prop.
     qualities: [90],
   },
+  // Old placeholder pages, removed: their content now lives on the homepage.
+  async redirects() {
+    return [
+      { source: "/pricing", destination: "/#pricing", permanent: true },
+      { source: "/speakers", destination: "/#speakers", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

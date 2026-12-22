@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import Image from "next/image";
+import { eventJsonLd, jsonLdScript, pageMetadata, SITE_NAME } from "./data/seo";
 import Link from "next/link";
 import { event } from "./data/event";
 import { pillars } from "./data/pillars";
@@ -106,6 +108,13 @@ const whyAttend = [
 // every minute to move the highlight soon after a sale period ends.
 export const revalidate = 60;
 
+export const metadata: Metadata = pageMetadata({
+  path: "/",
+  title: `${SITE_NAME} | The Next Frontier`,
+  description:
+    "Join coaches, leaders and changemakers at Bintang Bali Resort, Bali, 22–23 September 2027, for two days of onsite learning, connection and cultural celebration.",
+});
+
 const tierStatusLabel: Record<TierStatus, string> = {
   ended: "Ended",
   "on-sale": "On sale now",
@@ -189,6 +198,8 @@ export default function Home() {
     <div
       className="flex flex-col text-(--brand-text)"
     >
+      {/* Event details for Google (event listings in search). */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(eventJsonLd()) }} />
       {/* Hero */}
       <section className="relative overflow-hidden bg-(--brand-night) text-white">
         <div className="absolute inset-0 z-0">
@@ -577,8 +588,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Tickets */}
-      <section className="bg-(--brand-yellow)">
+      {/* Tickets (old /pricing links redirect here) */}
+      <section id="pricing" className="scroll-mt-20 bg-(--brand-yellow)">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-24">
           <div className="flex flex-col gap-3">
             <Eyebrow className="text-(--brand-ink)">Your place at the frontier</Eyebrow>

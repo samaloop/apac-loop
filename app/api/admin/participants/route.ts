@@ -41,6 +41,7 @@ type OrderRow = {
     member_id: string | null;
     checked_in_at: string | null;
     group_label: string | null;
+    ticket_category: string | null;
   }[];
 };
 
@@ -55,7 +56,7 @@ export async function POST(request: Request) {
   const { data, error } = await getSupabaseServerClient()
     .from("orders")
     .select(
-      "id, created_at, paid_at, amount, currency, quantity, payment_provider, payment_status, payment_method, payment_channel, payment_reference, provider_payment_id, admin_note, price_pending, tickets!tickets_order_id_fkey(ticket_code, full_name, email, phone, country, company, job_title, emergency_contact_name, emergency_contact_phone, dietary_requirements, accessibility_requirements, additional_requirements, ticket_type, is_member, member_id, checked_in_at, group_label)"
+      "id, created_at, paid_at, amount, currency, quantity, payment_provider, payment_status, payment_method, payment_channel, payment_reference, provider_payment_id, admin_note, price_pending, tickets!tickets_order_id_fkey(ticket_code, full_name, email, phone, country, company, job_title, emergency_contact_name, emergency_contact_phone, dietary_requirements, accessibility_requirements, additional_requirements, ticket_type, is_member, member_id, checked_in_at, group_label, ticket_category)"
     )
     .in("payment_status", statuses)
     .order("created_at", { ascending: false })
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
       dietary: ticket.dietary_requirements,
       accessibility: ticket.accessibility_requirements,
       additional: ticket.additional_requirements,
-      category: ticketCategoryLabel(ticket.ticket_type, ticket.is_member, order.tickets.length),
+      category: ticket.ticket_category || ticketCategoryLabel(ticket.ticket_type, ticket.is_member, order.tickets.length),
       memberId: ticket.member_id,
       ticketCode: ticket.ticket_code,
       checkedInAt: ticket.checked_in_at,

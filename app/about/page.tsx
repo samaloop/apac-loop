@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/data/seo";
 import Image from "next/image";
 import Link from "next/link";
 import PageHero from "../components/PageHero";
 import RegisterLink from "@/app/components/RegisterLink";
 
-export const metadata: Metadata = {
-  title: "About | APAC Coaching Conference Bali 2027",
+export const metadata: Metadata = pageMetadata({
+  path: "/about",
+  title: "About",
   description:
-    "The community, collaborators and purpose behind APAC Coaching Conference Bali 2027.",
-};
+    "The community, collaborators and purpose behind APAC Coaching Conference 2027 in Bali, organised by the Asia Pacific Alliance of Coaches.",
+});
 
 const organizations = [
   {

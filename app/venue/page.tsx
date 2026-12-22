@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/data/seo";
 import Image from "next/image";
 import { event } from "../data/event";
 import { travelPartner, venue } from "../data/venue";
@@ -6,11 +7,12 @@ import PageHero from "../components/PageHero";
 import RegisterLink from "@/app/components/RegisterLink";
 import EmailLink from "@/app/components/EmailLink";
 
-export const metadata: Metadata = {
-  title: "Venue & Bali | APAC Coaching Conference Bali 2027",
+export const metadata: Metadata = pageMetadata({
+  path: "/venue",
+  title: "Venue & Bali",
   description:
     "Bintang Bali Resort, South Kuta, 22–23 September 2027: the conference venue, hotels, sightseeing tours, airport transfers and travel tips for Bali.",
-};
+});
 
 // Booked through our travel partner's own site (app/data/venue.ts). Only
 // facts that won't change here: no prices, which they are still updating.

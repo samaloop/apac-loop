@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Analytics from "./components/Analytics";
 import "./globals.css";
+import { SITE_NAME, SITE_URL } from "./data/seo";
 
 // The redesign's one typeface, site-wide (regular to extra bold, plus the
 // bold italic used for the highlighted word in headings).
@@ -16,7 +17,11 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "APAC Coaching Conference Bali 2027 | The Next Frontier",
+  // Lets share images and canonical links use the real address (without it
+  // they pointed at localhost).
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${SITE_NAME} | The Next Frontier`, template: `%s | ${SITE_NAME}` },
+  applicationName: SITE_NAME,
   description:
     "Join coaches, leaders and changemakers at Bintang Bali Resort, 22–23 September 2027, for two days of onsite learning, connection and cultural celebration.",
 };

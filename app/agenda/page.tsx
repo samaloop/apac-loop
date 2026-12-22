@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/data/seo";
 import PageHero from "../components/PageHero";
 import RegisterLink from "@/app/components/RegisterLink";
 
-export const metadata: Metadata = {
-  title: "Agenda | APAC Coaching Conference Bali 2027",
+export const metadata: Metadata = pageMetadata({
+  path: "/agenda",
+  title: "Agenda",
   description:
     "Two days of keynotes, parallel breakout sessions, experiential learning and the APAC Cultural Dinner at Bintang Bali Resort, 22–23 September 2027.",
-};
+});
 
 // Programme preview from the editorial master (section 03). Session titles,
 // speakers and exact timings are still subject to confirmation.
