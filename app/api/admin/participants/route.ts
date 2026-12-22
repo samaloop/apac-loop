@@ -22,6 +22,7 @@ type OrderRow = {
   payment_reference: string;
   provider_payment_id: string | null;
   admin_note: string | null;
+  price_pending: boolean | null;
   tickets: {
     ticket_code: string;
     full_name: string;
@@ -39,6 +40,7 @@ type OrderRow = {
     is_member: boolean;
     member_id: string | null;
     checked_in_at: string | null;
+    group_label: string | null;
   }[];
 };
 
@@ -53,7 +55,7 @@ export async function POST(request: Request) {
   const { data, error } = await getSupabaseServerClient()
     .from("orders")
     .select(
-      "id, created_at, paid_at, amount, currency, quantity, payment_provider, payment_status, payment_method, payment_channel, payment_reference, provider_payment_id, admin_note, tickets!tickets_order_id_fkey(ticket_code, full_name, email, phone, country, company, job_title, emergency_contact_name, emergency_contact_phone, dietary_requirements, accessibility_requirements, additional_requirements, ticket_type, is_member, member_id, checked_in_at)"
+      "id, created_at, paid_at, amount, currency, quantity, payment_provider, payment_status, payment_method, payment_channel, payment_reference, provider_payment_id, admin_note, price_pending, tickets!tickets_order_id_fkey(ticket_code, full_name, email, phone, country, company, job_title, emergency_contact_name, emergency_contact_phone, dietary_requirements, accessibility_requirements, additional_requirements, ticket_type, is_member, member_id, checked_in_at, group_label)"
     )
     .in("payment_status", statuses)
     .order("created_at", { ascending: false })
@@ -92,8 +94,81 @@ export async function POST(request: Request) {
       orderSize: order.tickets.length,
       reference: order.provider_payment_id ?? order.payment_reference,
       note: order.admin_note,
+      groupLabel: ticket.group_label,
+      pricePending: Boolean(order.price_pending),
+      // The price can be changed on manual registrations only; website
+      // payments must keep matching Xendit / PayPal.
+      priceEditable: order.payment_provider === "manual",
     }))
   );
 
   return Response.json({ participants, truncated: (data ?? []).length === MAX_ORDERS });
+}
+
+// Edit one participant from the list: its Group / Remarks, and for manual
+// registrations the order's price.
+// PATCH { ticketCode, groupLabel?: string, price?: number, currency?: "IDR" | "SGD" }
+export async function PATCH(request: Request) {
+  const limited = enforceRateLimit(request, "admin-participants-edit", 60, 60_000);
+  if (limited) return limited;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+
+  const body = (await request.json().catch(() => ({}))) as {
+    ticketCode?: unknown;
+    groupLabel?: unknown;
+    price?: unknown;
+    currency?: unknown;
+  };
+  const ticketCode = typeof body.ticketCode === "string" ? body.ticketCode.trim() : "";
+  if (!ticketCode) return Response.json({ error: "Missing ticket." }, { status: 400 });
+  const supabase = getSupabaseServerClient();
+
+  const { data: ticket, error: findError } = await supabase
+    .from("tickets")
+    .select("id, order_id, orders!tickets_order_id_fkey(payment_provider)")
+    .eq("ticket_code", ticketCode)
+    .maybeSingle();
+  if (findError || !ticket) {
+    if (findError) console.error("Failed to find ticket to edit", findError);
+    return Response.json({ error: "Participant not found." }, { status: 404 });
+  }
+
+  if (body.groupLabel !== undefined) {
+    if (typeof body.groupLabel !== "string" || body.groupLabel.trim().length > 100) {
+      return Response.json({ error: "Group / Remarks must be 100 characters or fewer." }, { status: 400 });
+    }
+    const { error } = await supabase
+      .from("tickets")
+      .update({ group_label: body.groupLabel.trim() || null })
+      .eq("id", ticket.id);
+    if (error) {
+      console.error("Failed to update group label", error);
+      return Response.json({ error: "Saving failed. Please try again." }, { status: 500 });
+    }
+  }
+
+  if (body.price !== undefined) {
+    const order = ticket.orders as unknown as { payment_provider: string } | null;
+    if (order?.payment_provider !== "manual") {
+      return Response.json({ error: "Only manual registrations can have their price changed." }, { status: 400 });
+    }
+    const price = Number(body.price);
+    const currency = body.currency;
+    if (typeof body.price !== "number" || !Number.isFinite(price) || price < 0 || price > 1_000_000_000) {
+      return Response.json({ error: "Enter a valid price." }, { status: 400 });
+    }
+    if (currency !== "IDR" && currency !== "SGD") return Response.json({ error: "Choose IDR or SGD." }, { status: 400 });
+    if (currency === "IDR" && !Number.isInteger(price)) return Response.json({ error: "IDR prices have no decimals." }, { status: 400 });
+    if (Math.round(price * 100) !== price * 100) return Response.json({ error: "Use at most 2 decimals." }, { status: 400 });
+    const { error } = await supabase
+      .from("orders")
+      .update({ amount: price, paid_amount: price, currency, price_pending: false })
+      .eq("id", ticket.order_id);
+    if (error) {
+      console.error("Failed to update order price", error);
+      return Response.json({ error: "Saving failed. Please try again." }, { status: 500 });
+    }
+  }
+
+  return Response.json({ ok: true });
 }

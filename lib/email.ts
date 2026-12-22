@@ -115,7 +115,8 @@ export type TicketEmailReceipt = {
   receiptNumber: string;
   // ISO timestamp of the payment.
   paidAt: string;
-  amount: string | number;
+  // null: price not entered yet (Excel upload), so the amount line is left out.
+  amount: string | number | null;
   currency: string;
   // SGD → IDR rate, to show the total in both currencies (IDR via Xendit is
   // the SGD price converted at this rate; PayPal's SGD gets an IDR estimate).
@@ -141,7 +142,7 @@ export function receiptNumberFor(orderId: string): string {
 }
 
 // 6127900 IDR → "IDR 6,127,900"; 595 SGD → "SGD 595.00".
-function formatMoney(amount: string | number, currency: string): string {
+function formatMoney(amount: string | number | null, currency: string): string {
   const value = Number(amount);
   if (!Number.isFinite(value)) return `${currency} ${amount}`;
   const decimals = currency === "IDR" ? 0 : 2;
@@ -151,6 +152,7 @@ function formatMoney(amount: string | number, currency: string): string {
 // The total in the other currency, under the amount charged:
 // IDR paid → "SGD 595.00" (the ticket price); SGD paid → "≈ IDR 7,083,750".
 function otherCurrencyLine(receipt: TicketEmailReceipt): string {
+  if (receipt.amount === null) return "";
   const amount = Number(receipt.amount);
   const rate = Number(receipt.fxRate);
   if (!Number.isFinite(amount) || !Number.isFinite(rate) || rate <= 0) return "";
@@ -276,7 +278,7 @@ export function buildTicketEmailHtml({ name, email, ticketCode, category, receip
                     ${infoRow("Quantity", `${receipt.quantity} ticket${receipt.quantity > 1 ? "s" : ""}`)}
                     ${isGroup ? infoRow("Registered participants", receipt.participants.map(escapeHtml).join("<br />")) : ""}
                     ${infoRow("Payment date", escapeHtml(formatPaymentDate(receipt.paidAt)))}
-                    ${infoRow(
+                    ${receipt.amount === null ? "" : infoRow(
                       "Total amount paid",
                       Number(receipt.amount) === 0
                         ? `<span style="font-size:18px; font-weight:700;">Complimentary</span>`

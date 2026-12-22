@@ -298,6 +298,34 @@ export const speakers: Speaker[] = [
       ],
     },
   },
+  {
+    slug: "devi-novianti",
+    name: "Devi Novianti",
+    credential: "ACC",
+    role: "Equality Advocate & Neurodiversity Coach",
+    tier: "featured",
+    cardPhoto: "/images/design/speaker-devi-novianti-headshot.webp",
+    profile: {
+      headline: "ACC (ICF) · Equality Advocate & Neurodiversity Coach",
+      intro: "Hong Kong-based equality advocate, DISC behavioral guide, and coach specializing in neurodiversity and burnout.",
+      bio: [
+        "Devi Novianti, ACC (ICF), is a Hong Kong-based equality advocate, DISC behavioral guide, and coach specializing in neurodiversity and burnout. Through her work with a statutory body promoting diversity, equity and inclusion (DEI), she has gained first-hand insight into the challenges organisations face in translating policies into meaningful everyday practices, while navigating resistance, unconscious bias, and organisational blind spots. With a background in human rights and a passion for public speaking, Devi brings both depth of expertise and engaging facilitation skills to help individuals and organisations create lasting, inclusive change.",
+      ],
+      facts: [
+        { value: "ACC", label: "ICF Associate Certified Coach" },
+        { value: "Hong Kong", label: "Where she is based" },
+        { value: "DEI", label: "First-hand experience with a statutory body promoting diversity, equity and inclusion" },
+      ],
+      focus: [
+        "Neurodiversity",
+        "Burnout",
+        "Diversity, equity and inclusion",
+        "DISC behavioral guidance",
+        "Human rights",
+      ],
+      photo: { src: "/images/speakers/devi-novianti.webp", width: 908, height: 1135 },
+    },
+  },
 ];
 
 export function getSpeaker(slug: string): Speaker | undefined {

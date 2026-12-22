@@ -41,6 +41,8 @@ export type Order = {
   amount_mismatch: boolean;
   // Team note on manual registrations (/admin/manualloop).
   admin_note: string | null;
+  // Price still to be entered by the team (Excel upload without a price).
+  price_pending: boolean;
 };
 
 export type Ticket = {
@@ -63,4 +65,6 @@ export type Ticket = {
   member_id: string | null;
   checked_in_at: string | null;
   created_at: string;
+  // Admin tag, e.g. "G10-A" (supabase/migrations/20261221000000_manual_import.sql).
+  group_label: string | null;
 };

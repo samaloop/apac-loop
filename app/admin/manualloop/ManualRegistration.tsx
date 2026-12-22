@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import ParticipantsList from "./ParticipantsList";
+import ImportRegistrations from "./ImportRegistrations";
 import { countries, DEFAULT_DIAL_COUNTRY } from "@/app/data/countries";
 import {
   DIETARY_NEEDS_DETAILS,
@@ -180,6 +181,7 @@ export default function ManualRegistration() {
   const [method, setMethod] = useState("bank_transfer");
   const [reference, setReference] = useState("");
   const [note, setNote] = useState("");
+  const [groupLabel, setGroupLabel] = useState("");
   const [sendEmail, setSendEmail] = useState(true);
   const [freeConfirmed, setFreeConfirmed] = useState(false);
   // New for every registration, so a double click can't save it twice.
@@ -189,7 +191,7 @@ export default function ManualRegistration() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<Saved | null>(null);
-  const [view, setView] = useState<"add" | "list">("add");
+  const [view, setView] = useState<"add" | "import" | "list">("add");
 
   const lock = useCallback(() => {
     sessionStorage.removeItem(KEY_STORAGE);
@@ -270,6 +272,7 @@ export default function ManualRegistration() {
           method,
           reference,
           note,
+          groupLabel,
           sendEmail,
         },
         key ?? ""
@@ -296,6 +299,7 @@ export default function ManualRegistration() {
     setAmount("");
     setReference("");
     setNote("");
+    setGroupLabel("");
     setFreeConfirmed(false);
     setSendEmail(true);
     setShowErrors(false);
@@ -337,6 +341,7 @@ export default function ManualRegistration() {
           {(
             [
               ["add", "Add registration"],
+              ["import", "Upload from Excel"],
               ["list", "Participants"],
             ] as const
           ).map(([value, label]) => (
@@ -355,12 +360,15 @@ export default function ManualRegistration() {
           </button>
         </nav>
       </header>
-      <div className={`mx-auto flex w-full flex-col gap-8 px-6 py-8 ${view === "list" ? "max-w-5xl" : "max-w-3xl"}`}>{children}</div>
+      <div className={`mx-auto flex w-full flex-col gap-8 px-6 py-8 ${view === "add" ? "max-w-3xl" : "max-w-5xl"}`}>{children}</div>
     </main>
   );
 
   if (view === "list") {
     return shell(<ParticipantsList adminKey={key} onUnauthorized={lock} />);
+  }
+  if (view === "import") {
+    return shell(<ImportRegistrations adminKey={key} onUnauthorized={lock} />);
   }
 
   if (saved) {
@@ -431,6 +439,15 @@ export default function ManualRegistration() {
               <option value="general">Non-Member</option>
               <option value="member">APAC Member</option>
             </select>
+          </Field>
+          <Field label="Group / Remarks (optional)" wide>
+            <input
+              value={groupLabel}
+              maxLength={100}
+              onChange={(e) => setGroupLabel(e.target.value)}
+              placeholder="e.g. G10-A, G3-PT Maju"
+              className={fieldClass}
+            />
           </Field>
         </div>
         <p className="text-sm">

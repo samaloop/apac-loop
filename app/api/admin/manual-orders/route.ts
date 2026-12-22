@@ -27,6 +27,7 @@ type ManualOrderBody = {
   method?: unknown;
   reference?: unknown;
   note?: unknown;
+  groupLabel?: unknown;
   sendEmail?: unknown;
 };
 
@@ -60,6 +61,7 @@ function validate(body: ManualOrderBody): string | null {
   if (text(body.reference).length > MAX_TEXT || text(body.note).length > MAX_TEXT) {
     return `Reference and note must be ${MAX_TEXT} characters or fewer.`;
   }
+  if (text(body.groupLabel).length > 100) return "Group / Remarks must be 100 characters or fewer.";
   return null;
 }
 
@@ -151,6 +153,7 @@ export async function POST(request: Request) {
         ticket_type: ticket.ticketType.trim(),
         is_member: Boolean(ticket.isMember),
         member_id: memberIdFor(ticket),
+        group_label: text(body.groupLabel) || null,
       }))
     )
     .select("ticket_code, email, full_name, ticket_type, is_member");

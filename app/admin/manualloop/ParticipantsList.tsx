@@ -28,6 +28,9 @@ export type Participant = {
   orderSize: number;
   reference: string;
   note: string | null;
+  groupLabel: string | null;
+  pricePending: boolean;
+  priceEditable: boolean;
 };
 
 const PROVIDERS: Record<string, string> = { xendit: "Xendit", paypal: "PayPal", manual: "Manual" };
@@ -45,7 +48,8 @@ function baliTime(iso: string | null): string {
   });
 }
 
-function money(amount: number, currency: string): string {
+function money(amount: number, currency: string, pending = false): string {
+  if (pending) return "Price not set";
   if (amount === 0) return "Complimentary";
   const decimals = currency === "IDR" ? 0 : 2;
   return `${currency} ${amount.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
@@ -60,6 +64,7 @@ const CSV_COLUMNS: [string, (p: Participant) => string | number | null][] = [
   ["Organisation", (p) => p.company],
   ["Job title", (p) => p.jobTitle],
   ["Ticket category", (p) => p.category],
+  ["Group / Remarks", (p) => p.groupLabel],
   ["APAC member ID", (p) => p.memberId],
   ["Dietary", (p) => p.dietary],
   ["Accessibility", (p) => p.accessibility],
@@ -68,7 +73,7 @@ const CSV_COLUMNS: [string, (p: Participant) => string | number | null][] = [
   ["Payment status", (p) => p.status],
   ["Paid via", (p) => PROVIDERS[p.provider] ?? p.provider],
   ["Payment method", (p) => p.method],
-  ["Order amount", (p) => p.orderAmount],
+  ["Order amount", (p) => (p.pricePending ? "Price not set" : p.orderAmount)],
   ["Currency", (p) => p.currency],
   ["Tickets in order", (p) => p.orderSize],
   ["Receipt number", (p) => p.receiptNumber],
@@ -147,12 +152,27 @@ export default function ParticipantsList({ adminKey, onUnauthorized }: { adminKe
     return (rows ?? []).filter(
       (p) =>
         (provider === "all" || p.provider === provider) &&
-        (!q || [p.name, p.email, p.company, p.country, p.ticketCode, p.receiptNumber].some((v) => v?.toLowerCase().includes(q)))
+        (!q || [p.name, p.email, p.company, p.country, p.ticketCode, p.receiptNumber, p.groupLabel].some((v) => v?.toLowerCase().includes(q)))
     );
   }, [rows, query, provider]);
 
   const paid = shown.filter((p) => p.status === "paid");
   const checkedIn = paid.filter((p) => p.checkedInAt).length;
+  const noPrice = shown.filter((p) => p.pricePending).length;
+
+  // After an edit: the group belongs to one ticket, the price to its whole order.
+  function applyEdit(ticketCode: string, receiptNumber: string, changes: { groupLabel: string; price?: number; currency?: string }) {
+    setRows((current) =>
+      (current ?? []).map((p) => {
+        let next = p;
+        if (p.ticketCode === ticketCode) next = { ...next, groupLabel: changes.groupLabel || null };
+        if (changes.price !== undefined && p.receiptNumber === receiptNumber) {
+          next = { ...next, orderAmount: changes.price, currency: changes.currency ?? next.currency, pricePending: false };
+        }
+        return next;
+      })
+    );
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -163,6 +183,7 @@ export default function ParticipantsList({ adminKey, onUnauthorized }: { adminKe
             <p>
               <span className="font-bold">{paid.length}</span> paid ticket{paid.length === 1 ? "" : "s"}
               {shown.length !== paid.length && <> · {shown.length - paid.length} pending</>} · {checkedIn} checked in
+              {noPrice > 0 && <> · {noPrice} without a price</>}
             </p>
           )}
         </div>
@@ -191,7 +212,7 @@ export default function ParticipantsList({ adminKey, onUnauthorized }: { adminKe
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search name, email, organisation, country, code"
+          placeholder="Search name, email, organisation, group, code"
           aria-label="Search participants"
           className="h-11 min-w-0 flex-1 border border-(--brand-blue) px-3 outline-none focus:border-2"
         />
@@ -245,6 +266,12 @@ export default function ParticipantsList({ adminKey, onUnauthorized }: { adminKe
                     {p.checkedInAt && (
                       <span className="ml-2 bg-(--brand-teal) px-2 py-0.5 text-xs font-bold uppercase">Checked in</span>
                     )}
+                    {p.groupLabel && (
+                      <span className="ml-2 border border-(--brand-blue) px-2 py-0.5 text-xs font-bold">{p.groupLabel}</span>
+                    )}
+                    {p.pricePending && (
+                      <span className="ml-2 bg-(--brand-yellow) px-2 py-0.5 text-xs font-bold uppercase">Price not set</span>
+                    )}
                   </span>
                   <span className="block text-sm break-all">
                     {p.email} · {p.company} · {p.country}
@@ -270,8 +297,9 @@ export default function ParticipantsList({ adminKey, onUnauthorized }: { adminKe
                       ["Emergency contact", p.emergencyContact],
                       [
                         "Order",
-                        `${money(p.orderAmount, p.currency)} for ${p.orderSize} ticket${p.orderSize > 1 ? "s" : ""}${p.method ? ` · ${p.method}` : ""}`,
+                        `${money(p.orderAmount, p.currency, p.pricePending)} for ${p.orderSize} ticket${p.orderSize > 1 ? "s" : ""}${p.method ? ` · ${p.method}` : ""}`,
                       ],
+                      ["Group / Remarks", p.groupLabel],
                       ["Receipt number", p.receiptNumber],
                       ["Payment reference", p.reference],
                       ["Team note", p.note],
@@ -286,12 +314,134 @@ export default function ParticipantsList({ adminKey, onUnauthorized }: { adminKe
                         <dd className="break-all">{value}</dd>
                       </div>
                     ))}
+                  <EditParticipant
+                    key={`${p.ticketCode}-${p.groupLabel}-${p.orderAmount}-${p.currency}-${p.pricePending}`}
+                    participant={p}
+                    adminKey={adminKey}
+                    onUnauthorized={onUnauthorized}
+                    onSaved={(changes) => applyEdit(p.ticketCode, p.receiptNumber, changes)}
+                  />
                 </dl>
               )}
             </li>
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+function EditParticipant({
+  participant: p,
+  adminKey,
+  onUnauthorized,
+  onSaved,
+}: {
+  participant: Participant;
+  adminKey: string;
+  onUnauthorized: () => void;
+  onSaved: (changes: { groupLabel: string; price?: number; currency?: string }) => void;
+}) {
+  const [groupLabel, setGroupLabel] = useState(p.groupLabel ?? "");
+  const [price, setPrice] = useState(p.pricePending ? "" : String(p.orderAmount));
+  const [currency, setCurrency] = useState(p.currency === "SGD" ? "SGD" : "IDR");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const priceChanged =
+    p.priceEditable && price.trim() !== "" && (p.pricePending || Number(price.replace(/,/g, "")) !== p.orderAmount || currency !== p.currency);
+  const groupChanged = groupLabel.trim() !== (p.groupLabel ?? "");
+
+  async function save() {
+    setMessage("");
+    const body: Record<string, unknown> = { ticketCode: p.ticketCode, groupLabel };
+    let priceNumber: number | undefined;
+    if (priceChanged) {
+      priceNumber = Number(price.replace(/,/g, ""));
+      if (!Number.isFinite(priceNumber) || priceNumber < 0) {
+        setMessage("Enter the price as a number, e.g. 8432340.");
+        return;
+      }
+      body.price = priceNumber;
+      body.currency = currency;
+    }
+    setSaving(true);
+    try {
+      const response = await fetch("/api/admin/participants", {
+        method: "PATCH",
+        headers: { "content-type": "application/json", "x-admin-secret": adminKey },
+        body: JSON.stringify(body),
+      });
+      if (response.status === 401) {
+        onUnauthorized();
+        return;
+      }
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(data.error ?? "Saving failed.");
+        return;
+      }
+      onSaved({ groupLabel: groupLabel.trim(), price: priceNumber, currency: priceNumber === undefined ? undefined : currency });
+    } catch {
+      setMessage("Could not reach the server. Check your connection and try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="col-span-full mt-2 flex flex-col gap-3 border-t border-(--brand-blue)/20 pt-3">
+      <p className="font-bold">Edit</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <label className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="text-xs font-bold">Group / Remarks</span>
+          <input
+            value={groupLabel}
+            maxLength={100}
+            onChange={(e) => setGroupLabel(e.target.value)}
+            placeholder="e.g. G10-A"
+            className="h-10 border border-(--brand-blue) bg-white px-3 outline-none focus:border-2"
+          />
+        </label>
+        {p.priceEditable && (
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-bold">
+              {p.orderSize > 1 ? `Order price (all ${p.orderSize} tickets)` : "Price"}
+            </span>
+            <div className="flex gap-2">
+              <select
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+                aria-label="Currency"
+                className="h-10 w-20 border border-(--brand-blue) bg-white px-2"
+              >
+                <option value="IDR">IDR</option>
+                <option value="SGD">SGD</option>
+              </select>
+              <input
+                inputMode="decimal"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                placeholder="Not set"
+                aria-label="Price"
+                className="h-10 w-36 border border-(--brand-blue) bg-white px-3 outline-none focus:border-2"
+              />
+            </div>
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={save}
+          disabled={saving || (!groupChanged && !priceChanged)}
+          className="h-10 rounded-full bg-(--brand-yellow) px-5 font-bold disabled:opacity-50"
+        >
+          {saving ? "Saving…" : "Save"}
+        </button>
+      </div>
+      {p.priceEditable && (
+        <p className="text-xs text-(--brand-text)">Changing the price doesn’t resend the ticket email.</p>
+      )}
+      {message && <p className="text-sm font-bold text-[#c22f2f]">{message}</p>}
     </div>
   );
 }
