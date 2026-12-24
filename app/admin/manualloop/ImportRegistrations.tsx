@@ -204,6 +204,13 @@ export default function ImportRegistrations({ adminKey, onUnauthorized }: { admi
           paid; leave blank to enter it later in Participants). Rows already registered are skipped, so uploading the same sheet
           again is safe.
         </p>
+        <p className="text-sm">
+          No Google Form sheet?{" "}
+          <a href="/templates/manual-upload-template.xlsx" download className="font-bold underline">
+            Download the Excel template
+          </a>{" "}
+          — required columns have red headers, and the second tab explains each column.
+        </p>
       </div>
 
       <section className="flex flex-col gap-4 border-2 border-(--brand-blue) bg-white p-5">

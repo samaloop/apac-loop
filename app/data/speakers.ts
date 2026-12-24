@@ -142,6 +142,38 @@ export const speakers: Speaker[] = [
     },
   },
   {
+    slug: "budi-isman",
+    name: "Budi S. Isman",
+    firstName: "Budi",
+    role: "CEO of Mikro Investindo and Biznis.id · Executive Coach",
+    tier: "main",
+    cardPhoto: "/images/design/speaker-budi-isman-headshot-2.webp",
+    // Bio written as prose from the points on his profile slide (no separate
+    // approved bio was supplied); no facts added beyond the slide.
+    profile: {
+      headline: "CEO, Mikro Investindo and Biznis.id · Executive Coach",
+      intro: "Former CEO of Danone Baby Nutrition and PT Sarihusada Tbk, now developing entrepreneurs and talent in Indonesia.",
+      bio: [
+        "Budi S. Isman is the CEO of Mikro Investindo and Biznis.id and an executive coach. Over more than 35 years with multinational companies, including ExxonMobil, Shell Oil, Coca-Cola, Danone and Sari Husada SGM, Budi has led businesses at the most senior level: as CEO of the Danone Baby Nutrition Division, as CEO of PT Sarihusada Tbk, and as Group Director of Coca-Cola Amatil Indonesia.",
+        "Today Budi works as a business coach, focused on developing entrepreneurs and human talent in Indonesia, and is the author of the motivational book “7 Steps to Reach Your Dream”.",
+        "Budi holds a Master's in Organization Management from The George Washington University and a BSBA in Finance from The American University in Washington, DC.",
+      ],
+      facts: [
+        { value: "35+", label: "years with multinational companies" },
+        { value: "CEO", label: "Danone Baby Nutrition Division and PT Sarihusada Tbk" },
+        { value: "Author", label: "of “7 Steps to Reach Your Dream”" },
+      ],
+      focus: [
+        "Executive coaching",
+        "Business coaching",
+        "Developing entrepreneurs",
+        "Developing human talent in Indonesia",
+        "Senior leadership in multinational companies",
+      ],
+      photo: { src: "/images/speakers/budi-isman-2.webp", width: 600, height: 600 },
+    },
+  },
+  {
     slug: "fernando-hettiyadura",
     name: "Fernando Hettiyadura",
     credential: "MCC",

@@ -1,4 +1,5 @@
-// Google Tag Manager, which loads Google Analytics (G-HWW2KSZXKL) from its own
+// Google Tag Manager, which loads Google Analytics (G-HWW2KSZXKL) and, once added
+// there, Google Ads tags from its own
 // settings. Browser only. Loads on the live domain only, so local work isn't
 // counted, and never on the staff pages (/admin).
 import { getPricingTier, orderSubtotalSGD, ticketCategoryLabel, ticketPriceFor } from "@/app/data/pricing";
@@ -6,6 +7,11 @@ import { getPricingTier, orderSubtotalSGD, ticketCategoryLabel, ticketPriceFor }
 const GTM_ID = "GTM-MGHH62DP";
 const LIVE_HOSTS = ["apacconference2027.com", "www.apacconference2027.com"];
 const PURCHASE_KEY = "pending-purchase";
+// EEA, UK and Switzerland (ISO 3166-1 codes): ads stay off for visitors here.
+const CONSENT_REQUIRED_REGIONS = [
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT",
+  "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH",
+];
 // Xendit invoices last at most 24 hours; an older saved purchase is stale.
 const PURCHASE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -34,14 +40,24 @@ export function loadAnalytics(): boolean {
   loaded = true;
 
   window.dataLayer = window.dataLayer ?? [];
-  // Visit statistics only: no ad cookies, and no use of the emails and phone
-  // numbers typed into the registration form. Change this before running ad
-  // retargeting.
+  // Google Ads measurement (which ad led to a registration) and remarketing
+  // audiences are on. Visitors from the EEA, UK and Switzerland, where ad
+  // cookies need opt-in consent and the site shows no consent banner, keep ads
+  // off: the more specific region rule below wins for them. The emails and
+  // phone numbers typed into the registration form are never sent to Google.
+  // The Privacy Notice must mention Google Analytics and Google Ads cookies.
+  gtag("consent", "default", {
+    analytics_storage: "granted",
+    ad_storage: "granted",
+    ad_user_data: "granted",
+    ad_personalization: "granted",
+  });
   gtag("consent", "default", {
     analytics_storage: "granted",
     ad_storage: "denied",
     ad_user_data: "denied",
     ad_personalization: "denied",
+    region: CONSENT_REQUIRED_REGIONS,
   });
   gtag("js", new Date());
   window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
