@@ -147,7 +147,7 @@ export const speakers: Speaker[] = [
     firstName: "Budi",
     role: "CEO of Mikro Investindo and Biznis.id · Executive Coach",
     tier: "main",
-    cardPhoto: "/images/design/speaker-budi-isman-headshot-2.webp",
+    cardPhoto: "/images/design/speaker-budi-isman-headshot-3.webp",
     // Bio written as prose from the points on his profile slide (no separate
     // approved bio was supplied); no facts added beyond the slide.
     profile: {
@@ -170,7 +170,7 @@ export const speakers: Speaker[] = [
         "Developing human talent in Indonesia",
         "Senior leadership in multinational companies",
       ],
-      photo: { src: "/images/speakers/budi-isman-2.webp", width: 600, height: 600 },
+      photo: { src: "/images/speakers/budi-isman-3.webp", width: 1024, height: 1368 },
     },
   },
   {
